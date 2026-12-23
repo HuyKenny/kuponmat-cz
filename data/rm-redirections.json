@@ -1,0 +1,24 @@
+[
+{
+"id": "1",
+"sources": "a:1:{i:0;a:3:{s:6:\"ignore\";s:0:\"\";s:7:\"pattern\";s:52:\"kupon/produkty-skin-food-se-slevou-20-na-vivantis-sk\";s:10:\"comparison\";s:5:\"exact\";}}",
+"url_to": "https://kuponmat.cz/shop/vivantis-cz/",
+"header_code": "301",
+"hits": "12",
+"status": "active",
+"created": "2026-03-31 22:14:56",
+"updated": "2026-03-31 22:14:56",
+"last_accessed": "2026-09-07 21:49:04"
+},
+{
+"id": "63",
+"sources": "a:1:{i:0;a:3:{s:6:\"ignore\";s:0:\"\";s:7:\"pattern\";s:22:\"shop/zalando-lounge-cz\";s:10:\"comparison\";s:5:\"exact\";}}",
+"url_to": "https://kuponmat.cz/shop/lounge-by-zalando-cz/",
+"header_code": "301",
+"hits": "11",
+"status": "active",
+"created": "2026-09-28 19:48:34",
+"updated": "2026-09-28 19:48:34",
+"last_accessed": "2026-11-05 02:33:34"
+}
+]

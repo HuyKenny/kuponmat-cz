@@ -1,0 +1,8 @@
+---
+/** Wraps a template's <main> HTML in the WP chrome (head/header/footer). Output must stay byte-close to the live WP HTML. */
+import { renderDocument, type PageCtx } from '../wp/chrome';
+interface Props { ctx: PageCtx; main: string }
+const { ctx, main } = Astro.props;
+const html = renderDocument(ctx, main);
+---
+<Fragment set:html={html} />

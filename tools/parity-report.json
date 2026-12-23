@@ -1,0 +1,19 @@
+{
+ "/zasady-ochrany-osobnich-udaju/": {
+  "head": {
+   "description": [
+    "]",
+    "] Ochrana vašeho soukromí je pro nás důležitá. Tyto zásady vysvětlují, jaké osobní údaje při používání portálu KupónMat.cz zpracováváme, proč, jak dlouho a"
+   ],
+   "robots": [
+    "follow, noindex",
+    "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+   ],
+   "canonical": [
+    null,
+    "https://kuponmat.cz/zasady-ochrany-osobnich-udaju/"
+   ]
+  },
+  "ratio": 0.9751
+ }
+}

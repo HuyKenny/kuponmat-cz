@@ -1,0 +1,4347 @@
+/*
+Theme Name: Couponis Child - KuponMat
+Template: couponis
+Description: KupónMat.cz — redesign „Ústřižek" (11. 10. 2026)
+Version: 2.0.0
+Text Domain: couponis-child
+*/
+
+/* ============================================================
+   KupónMat 2.0 „Ústřižek"
+   Kupóny vypadají jako papírové ústřižky: černý obrys, výřezy po stranách,
+   čárkovaná linka. Krémový podklad, inkoustové písmo, rajčatová a limetková.
+   Pravidla:
+   - žádné gradienty, záře, bloby ani modrá,
+   - stín jen plochý a posunutý (jako vytištěná nálepka),
+   - čísla na kartách jsou vždy reálná data z kupónů.
+   Třídy km-* drží šablony, km-ux.js i parent Couponis (modal #showCode),
+   proto se nepřejmenovávají.
+   ============================================================ */
+
+@font-face {
+  font-family: "Bricolage KM";
+  src: url("fonts/bricolage-km.woff2") format("woff2");
+  font-weight: 500 800;
+  font-style: normal;
+  /* optional, ne swap: výměna písma posouvala hero na mobilu (CLS 0,04). Font je
+     preloadovaný, takže se obvykle stihne; když ne, zůstane systémový a nic neposkočí. */
+  font-display: optional;
+}
+
+:root {
+  --bg: #FFF8EE;
+  --paper: #FFFFFF;
+  --sand: #F4E9DA;
+  --ink: #1A1A1A;
+  --ink-2: #57514B;
+  --ink-3: #6F6861;
+  --line: #E6DACA;
+  --line-strong: #CDBFAD;
+  --tomato: #E8452C;
+  --tomato-ink: #C3341C;
+  --lime: #C6F04D;
+  --lime-soft: #EEFAC9;
+  --butter: #FFE8A3;
+
+  /* staré názvy — používají je inline styly v obsahu a funkce ve functions.php */
+  --color-bg: var(--bg);
+  --color-white: var(--paper);
+  --color-text: var(--ink);
+  --color-text-secondary: var(--ink-2);
+  --color-text-light: var(--ink-3);
+  --color-border: var(--line);
+  --color-cta: var(--tomato);
+  --color-cta-hover: var(--tomato-ink);
+  --color-accent: var(--tomato-ink);
+  --color-link: var(--ink);
+  --color-badge-deal: #2F7D32;
+
+  --font-head: "Bricolage KM", "Arial Narrow", system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --bw: 2px;
+  --pop: 3px 3px 0 var(--ink);
+  --pop-lg: 5px 5px 0 var(--ink);
+  --container-width: 1200px;
+  --header-height: 68px;
+}
+
+/* ============================================================
+   ZÁKLAD
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  /* pojistka: stránka se na mobilu nikdy nesmí posouvat do strany (12. 10. 2026 ji
+     roztáhla mřížka s 1fr a nezalomeným řádkem čipů); clip na rozdíl od hidden nerozbije sticky hlavičku */
+  overflow-x: clip;
+}
+
+main,
+section {
+  margin: 0;
+  padding: 0;
+}
+
+main {
+  display: block;
+  padding-bottom: 24px;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a:hover,
+a:focus {
+  color: var(--tomato-ink);
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5em;
+  color: var(--ink);
+}
+
+h1 { font-size: 38px; }
+h2 { font-size: 26px; }
+h3 { font-size: 19px; font-weight: 700; }
+
+p {
+  margin: 0 0 1em;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.km-container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.screen-reader-text {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   HLAVIČKA
+   ============================================================ */
+.km-header {
+  background: var(--bg);
+  border-bottom: var(--bw) solid var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.admin-bar .km-header {
+  top: 32px;
+}
+
+.km-header-inner {
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  gap: 28px;
+}
+
+.km-logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.km-logo img {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.km-logo:hover img {
+  transform: rotate(-2deg);
+}
+
+.km-logo img {
+  transition: transform .18s ease;
+}
+
+.km-header .km-nav {
+  margin-left: auto;
+}
+
+/* vyhledávání (hlavička i hero) — form.main-search drží km-ux.js */
+.km-search {
+  flex: 1;
+  max-width: 440px;
+  position: relative;
+}
+
+.km-search form {
+  position: relative;
+  margin: 0;
+}
+
+.km-search input,
+.km-search input.form-control {
+  width: 100%;
+  height: 46px;
+  padding: 0 52px 0 16px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: none;
+  outline: none;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+/* Rodičovské téma dává `.main-search input:active` width 350px/height 40px → pole se při stisku myši zmenšilo (16. 10. 2026) */
+.km-search form.main-search input,
+.km-search form.main-search input:focus,
+.km-search form.main-search input:active,
+.km-search form.main-search input:focus:active {
+  width: 100%;
+  height: 46px;
+  min-height: 0;
+}
+
+.km-hero .km-search form.main-search input,
+.km-hero .km-search form.main-search input:focus,
+.km-hero .km-search form.main-search input:active,
+.km-hero .km-search form.main-search input:focus:active {
+  height: 58px;
+}
+
+.km-search input:focus {
+  box-shadow: var(--pop);
+  border-color: var(--ink);
+}
+
+.km-search input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.km-search .submit-form,
+.km-search-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+  transition: background .15s ease;
+}
+
+.km-search .submit-form:hover,
+.km-search-btn:hover {
+  background: var(--tomato-ink);
+}
+
+.km-search .submit-form::before,
+.km-search-btn::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.km-search .store-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  box-shadow: var(--pop);
+  z-index: 1100;
+  display: none;
+  overflow: hidden;
+  text-align: left;
+}
+
+.km-search .store-search-results.active {
+  display: block;
+}
+
+.km-search .store-search-results p {
+  padding: 8px 14px 4px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+}
+
+.km-search .store-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 6px;
+}
+
+.km-search .store-search-list li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.km-search .store-search-list li a:hover,
+.km-search .store-search-list li.is-active a {
+  background: var(--lime-soft);
+}
+
+.km-search .store-search-list li a img {
+  width: 44px;
+  height: 28px;
+  object-fit: contain;
+  background: var(--paper);
+  border-radius: 4px;
+}
+
+.km-search .store-search-list li a .km-ac-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* položky z parent taxonomy_ajax autocomplete (duplikují km-ux.js našeptávač) */
+.km-search .store-search-list li a[href*="?store="] {
+  display: none;
+}
+
+.km-search .store-search-spin {
+  position: absolute;
+  right: 50px;
+  top: 50%;
+  margin-top: -7px;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   NAVIGACE
+   ============================================================ */
+.km-nav {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.km-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.km-nav-list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.km-nav-list li {
+  position: relative;
+}
+
+.km-nav-list li a {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background .15s ease;
+}
+
+.km-nav-list li a:hover {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.km-nav-list li.current-menu-item > a,
+.km-nav-list li.current_page_item > a,
+.km-nav-list li.current-menu-ancestor > a {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.km-nav-list li .sub-menu,
+.km-nav-list li .dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 210px;
+  margin: 6px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  box-shadow: var(--pop);
+  z-index: 500;
+  white-space: normal;
+}
+
+.km-nav-list li:hover > .sub-menu,
+.km-nav-list li:hover > .dropdown-menu,
+.km-nav-list li.open > .sub-menu,
+.km-nav-list li.open > .dropdown-menu {
+  display: block;
+}
+
+.km-nav-list li .sub-menu li a,
+.km-nav-list li .dropdown-menu li a {
+  border-radius: var(--r-sm);
+  font-size: 14px;
+}
+
+/* ============================================================
+   HERO (homepage)
+   ============================================================ */
+.km-hero {
+  padding: 48px 0 40px;
+  border-bottom: var(--bw) dashed var(--line-strong);
+}
+
+.km-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.km-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 5px 12px 5px 8px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  transform: rotate(-1.5deg);
+}
+
+.km-hero-kicker svg {
+  width: 18px;
+  height: 18px;
+  color: var(--tomato);
+}
+
+.km-hero h1 {
+  font-size: 56px;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+}
+
+.km-hero h1 .km-mark {
+  background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%);
+  padding: 0 .06em;
+}
+
+.km-hero-lead {
+  font-size: 18px;
+  color: var(--ink-2);
+  max-width: 520px;
+  margin: 0 0 24px;
+}
+
+.km-hero .km-search {
+  max-width: 540px;
+}
+
+.km-hero .km-search input {
+  height: 58px;
+  font-size: 17px;
+  padding-left: 20px;
+  border-radius: 14px;
+  box-shadow: var(--pop-lg);
+}
+
+.km-hero .km-search input:focus {
+  box-shadow: 5px 5px 0 var(--tomato);   /* stejná velikost stínu jako v klidu → pole při kliknutí „necukne“ (16. 10. 2026) */
+}
+
+.km-hero .km-search-btn {
+  width: 46px;
+  height: 46px;
+  right: 6px;
+  border-radius: 10px;
+  background: var(--tomato);
+}
+
+.km-hero .km-search-btn:hover {
+  background: var(--tomato-ink);
+}
+
+.km-hero-popular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 0;
+  font-size: 14px;
+}
+
+.km-hero-popular > span {
+  color: var(--ink-3);
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.km-hero-popular a {
+  padding: 4px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.km-hero-popular a:hover {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* hromádka tří skutečných kupónů vpravo */
+.km-hero-stack {
+  position: relative;
+  min-height: 320px;
+}
+
+.km-hero-ticket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--pop);
+  color: var(--ink);
+  transition: transform .2s ease;
+}
+
+.km-hero-ticket:hover {
+  color: var(--ink);
+  z-index: 5;
+}
+
+.km-hero-ticket:nth-child(1) { top: 0; transform: rotate(-3deg) translateX(-6px); }
+.km-hero-ticket:nth-child(2) { top: 104px; transform: rotate(2deg) translateX(18px); background: var(--lime-soft); }
+.km-hero-ticket:nth-child(3) { top: 208px; transform: rotate(-1deg) translateX(-2px); }
+.km-hero-ticket:nth-child(1):hover { transform: rotate(-1deg) translate(-6px, -4px); }
+.km-hero-ticket:nth-child(2):hover { transform: rotate(0deg) translate(18px, -4px); }
+.km-hero-ticket:nth-child(3):hover { transform: rotate(0deg) translate(-2px, -4px); }
+
+.km-hero-ticket-store {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.km-hero-ticket-store img {
+  width: 64px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.km-hero-ticket-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.km-hero-ticket .km-coupon-value {
+  padding-left: 18px;
+  border-left: var(--bw) dashed var(--line-strong);
+  min-width: 96px;
+  text-align: center;
+}
+
+/* ============================================================
+   SEKCE + NADPISY SEKCÍ
+   ============================================================ */
+.km-section {
+  padding: 40px 0 8px;
+}
+
+.km-section:first-child {
+  padding-top: 28px;
+}
+
+.km-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.km-section-header h1,
+.km-section-header h2 {
+  font-size: 30px;
+  margin: 0;
+  padding: 0;
+}
+
+.km-section-header h2::before {
+  content: none;
+}
+
+.km-section-header a {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: var(--bw) solid var(--tomato);
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+
+.km-section-header a:hover {
+  color: var(--tomato-ink);
+}
+
+.km-section-sub {
+  margin: -12px 0 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* ============================================================
+   DLAŽDICE OBCHODŮ (homepage, /obchody/, hledání)
+   ============================================================ */
+.km-store-grid,
+.km-stores-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.km-store-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.km-store-card:hover {
+  border-color: var(--ink);
+  box-shadow: var(--pop);
+  transform: translate(-2px, -2px);
+  color: var(--ink);
+}
+
+.km-store-card img,
+.km-store-card .km-store-initial {
+  width: auto;
+  height: 40px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  flex-shrink: 0;
+}
+
+.km-store-card > div {
+  min-width: 0;
+  width: 100%;
+}
+
+.km-store-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px !important;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--sand);
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.km-store-card .store-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.km-store-card .store-count {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   ÚSTŘIŽEK — společné části kupónu
+   ============================================================ */
+.km-coupon-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-family: var(--font-head);
+  font-weight: 800;
+  color: var(--tomato-ink);
+  text-align: center;
+}
+
+.km-coupon-value small {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+
+.km-coupon-value strong {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.km-coupon-value.is-text strong {
+  font-size: 18px;
+  line-height: 1.1;
+  white-space: normal;
+}
+
+.km-coupon-value.is-type strong {
+  color: var(--ink);
+  font-size: 20px;
+}
+
+/* Výřezy na čárkované lince: kroužek v barvě podkladu přes obrys karty.
+   ::before = horní/levý, ::after = spodní/pravý (podle rozložení). */
+.km-cut {
+  position: relative;
+}
+
+.km-cut::before,
+.km-cut::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: var(--bw) solid var(--ink);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* svislá linka (stub vpravo) */
+.km-cut--v {
+  border-left: var(--bw) dashed var(--line-strong);
+}
+
+.km-cut--v::before {
+  top: -12px;
+  left: -12px;
+  clip-path: inset(calc(50% - 2px) 0 0 0);
+}
+
+.km-cut--v::after {
+  bottom: -12px;
+  left: -12px;
+  clip-path: inset(0 0 calc(50% - 2px) 0);
+}
+
+/* vodorovná linka (stub dole) */
+.km-cut--h {
+  border-top: var(--bw) dashed var(--line-strong);
+}
+
+.km-cut--h::before {
+  top: -12px;
+  left: -12px;
+  clip-path: inset(0 0 0 calc(50% - 2px));
+}
+
+.km-cut--h::after {
+  top: -12px;
+  right: -12px;
+  clip-path: inset(0 calc(50% - 2px) 0 0);
+}
+
+.km-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  line-height: 1.5;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.km-badge-code {
+  background: var(--lime);
+}
+
+.km-badge-deal {
+  background: var(--butter);
+}
+
+.km-badge-exclusive {
+  background: var(--tomato-ink);
+  border-color: var(--tomato-ink);
+  color: #fff;
+  transform: rotate(-3deg);
+}
+
+.km-expire {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.km-expire::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236F6861' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9 2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.km-expire.soon {
+  color: var(--tomato-ink);
+  font-weight: 700;
+}
+
+.km-expire.soon::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23C3341C' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9 2h6'/%3E%3C/svg%3E");
+}
+
+.km-expire.expired {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+/* ============================================================
+   TLAČÍTKO „ZÍSKEJTE KÓD" — třídy drží parent (custom.js / modal)
+   ============================================================ */
+.coupon-action-button,
+.coupon-action-button.header-alike,
+.km-cta-btn {
+  position: relative;
+  text-align: center;
+  opacity: 1;
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: #fff !important;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.coupon-action-button:hover,
+.coupon-action-button.header-alike:hover,
+.km-cta-btn:hover {
+  color: #fff !important;
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--tomato);
+}
+
+.coupon-action-button:active,
+.km-cta-btn:active {
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+
+.coupon-action-button .code-text,
+.km-cta-btn .code-text,
+.coupon-action-button .code-text-full,
+.km-cta-btn .code-text-full {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  white-space: nowrap;
+  position: static;
+  width: auto;
+  border-radius: 0;
+  text-align: center;
+  color: #fff !important;
+  background: transparent;
+  clip-path: none;
+  box-shadow: none;
+  margin: 0;
+  transform: none;
+}
+
+.coupon-action-button .code-text-full::after,
+.km-cta-btn .code-text-full::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* konec kódu: kousek papíru s čárkovanou hranou */
+.coupon-action-button .partial-code,
+.km-cta-btn .partial-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 66px;
+  padding: 0 12px;
+  background: var(--lime);
+  border-left: var(--bw) dashed var(--ink);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.coupon-action-button:hover .partial-code,
+.coupon-action-button:focus .partial-code {
+  color: var(--ink);
+}
+
+.coupon-action-button .partial-code::before,
+.km-cta-btn .partial-code::before {
+  content: "…";
+  letter-spacing: 0;
+  opacity: .55;
+}
+
+.coupon-action-button i {
+  display: none;
+}
+
+/* ============================================================
+   KUPÓN — řádek (obchod, kategorie, hub, hledání)
+   ============================================================ */
+.km-coupon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.km-coupon-list-item {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) 236px;
+  align-items: stretch;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.km-coupon-list-item:hover {
+  box-shadow: var(--pop);
+  transform: translate(-1px, -1px);
+}
+
+.km-coupon-list-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0 16px 18px;
+}
+
+.km-coupon-list-icon img {
+  width: auto;
+  height: auto;
+  max-width: 96px;
+  max-height: 48px;
+  object-fit: contain;
+}
+
+.km-coupon-list-content {
+  min-width: 0;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.km-coupon-list-store {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
+  margin-bottom: 2px;
+}
+
+.km-coupon-list-content h3 {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  margin: 0 0 8px;
+}
+
+.km-coupon-list-content p {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: -4px 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.km-coupon-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.km-coupon-list-action {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--bg);
+  border-radius: 0 calc(var(--r-lg) - 2px) calc(var(--r-lg) - 2px) 0;
+}
+
+.km-coupon-list-action .km-coupon-value strong {
+  font-size: 28px;
+}
+
+.km-coupon-list-action .coupon-action-button,
+.km-coupon-list-action .km-cta-btn {
+  width: 100%;
+  min-width: 0;
+}
+
+.km-coupon-list-item.km-coupon-expired {
+  opacity: .55;
+  filter: grayscale(1);
+}
+
+.km-coupon-list-item.km-coupon-empty {
+  display: block;
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+.km-coupon-list-item.km-coupon-empty:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.km-coupon-list-item.km-coupon-empty .km-coupon-list-content {
+  padding: 22px 24px;
+}
+
+/* ============================================================
+   KUPÓN — karta (homepage mřížka)
+   ============================================================ */
+.km-coupon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.km-coupon-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.km-coupon-card:hover {
+  box-shadow: var(--pop);
+  transform: translate(-2px, -2px);
+}
+
+.km-coupon-card:nth-child(4n+2) { transform: rotate(.6deg); }
+.km-coupon-card:nth-child(4n+3) { transform: rotate(-.5deg); }
+.km-coupon-card:nth-child(4n+2):hover,
+.km-coupon-card:nth-child(4n+3):hover { transform: translate(-2px, -2px); }
+
+.km-coupon-card-top {
+  flex: 1;
+  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.km-coupon-card-store {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+}
+
+.km-coupon-card-store img {
+  width: auto;
+  height: 32px;
+  max-width: 96px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.km-coupon-card-store span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.km-coupon-card h3 {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.km-coupon-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: auto;
+}
+
+.km-coupon-card-bottom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  background: var(--bg);
+  border-radius: 0 0 calc(var(--r-lg) - 2px) calc(var(--r-lg) - 2px);
+}
+
+.km-coupon-card-bottom .km-coupon-value {
+  min-width: 70px;
+}
+
+.km-coupon-card-bottom .km-coupon-value strong {
+  font-size: 24px;
+}
+
+.km-coupon-card-bottom .km-coupon-value.is-text strong {
+  font-size: 15px;
+}
+
+.km-coupon-card-bottom .coupon-action-button {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-size: 14px;
+}
+
+.km-coupon-card-bottom .coupon-action-button .code-text,
+.km-coupon-card-bottom .coupon-action-button .code-text-full {
+  padding: 0 10px;
+}
+
+.km-coupon-card-bottom .coupon-action-button .partial-code {
+  min-width: 52px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+/* ============================================================
+   HLAVIČKA OBCHODU / KATEGORIE
+   ============================================================ */
+.km-breadcrumbs {
+  padding: 18px 0 14px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.km-breadcrumbs:empty {
+  display: none;
+}
+
+.km-breadcrumbs a {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.km-breadcrumbs a:hover {
+  color: var(--tomato-ink);
+}
+
+.km-breadcrumbs .separator,
+.km-breadcrumbs .km-crumb-sep {
+  margin: 0 6px;
+  color: var(--line-strong);
+}
+
+.km-store-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  padding: 28px 30px;
+  margin: 0 0 30px;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--pop-lg);
+}
+
+.km-store-header > .km-store-header-info:only-child {
+  grid-column: 1 / -1;
+}
+
+.km-store-header-logo {
+  width: 200px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border: var(--bw) dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+
+.km-store-header-logo img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.km-store-header-info {
+  min-width: 0;
+}
+
+.km-store-header-info h1 {
+  font-size: 36px;
+  margin: 0 0 10px;
+}
+
+.km-store-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.km-store-header-info .store-count,
+.km-store-meta .store-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lime);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.km-store-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.km-store-updated::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%232F7D32' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.km-store-intro {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 720px;
+}
+
+.km-store-header-desc {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+  max-width: 720px;
+}
+
+.km-store-header-actions {
+  align-self: center;
+}
+
+.km-visit-store {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink) !important;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+.km-visit-store:hover {
+  background: var(--lime);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--pop);
+}
+
+.km-coupon-list-heading {
+  font-size: 26px;
+  margin: 0 0 16px;
+}
+
+.km-howto {
+  margin: 18px 0 0;
+  padding: 14px 18px;
+  border: var(--bw) dashed var(--line-strong);
+  border-radius: var(--r-md);
+  font-size: 15px;
+  color: var(--ink-2);
+  background: var(--paper);
+}
+
+.km-howto strong {
+  color: var(--ink);
+}
+
+.km-howto ol {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: krok;
+}
+
+.km-howto li {
+  display: inline;
+  counter-increment: krok;
+}
+
+.km-howto li::before {
+  content: counter(krok);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 6px 0 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+/* textový obsah obchodu / kategorie */
+.km-store-description,
+.km-store-content,
+.km-cat-content {
+  margin-top: 36px;
+  padding: 34px 38px;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.km-store-description h2,
+.km-store-content h2,
+.km-cat-content h2 {
+  font-size: 24px;
+  margin: 1.6em 0 .55em;
+  color: var(--ink);
+}
+
+.km-store-description h3,
+.km-store-content h3,
+.km-cat-content h3 {
+  font-size: 19px;
+  margin: 1.4em 0 .4em;
+  color: var(--ink);
+}
+
+.km-store-description > :first-child,
+.km-store-content > :first-child,
+.km-cat-content > :first-child {
+  margin-top: 0;
+}
+
+.km-store-description a,
+.km-store-content a,
+.km-cat-content a,
+.km-seo-block a,
+.km-store-cat-links a,
+.km-intro-text a,
+.km-letak-krizodkaz a,
+.km-stores-bf a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--tomato);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.km-store-description a:hover,
+.km-store-content a:hover,
+.km-cat-content a:hover,
+.km-seo-block a:hover,
+.km-store-cat-links a:hover {
+  background: var(--lime-soft);
+  color: var(--ink);
+}
+
+.km-store-description ul,
+.km-store-description ol,
+.km-store-content ul,
+.km-cat-content ul {
+  padding-left: 1.3em;
+  margin: 0 0 1.1em;
+}
+
+.km-store-description li,
+.km-store-content li,
+.km-cat-content li {
+  margin-bottom: .35em;
+}
+
+.km-store-description table,
+.km-store-content table,
+.km-cat-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.2em;
+  font-size: 15px;
+}
+
+.km-store-description th,
+.km-store-description td,
+.km-store-content th,
+.km-store-content td,
+.km-cat-content th,
+.km-cat-content td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.km-store-description th,
+.km-store-content th,
+.km-cat-content th {
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.km-store-cat-links {
+  margin: 26px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* mapa sídla — pod obsahem, ať netlačí kupóny dolů */
+.km-store-map-card {
+  margin: 30px 0 0;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.km-store-map-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.km-store-map-head svg {
+  width: 16px;
+  height: 16px;
+  color: var(--tomato);
+  flex-shrink: 0;
+}
+
+.km-store-map {
+  line-height: 0;
+}
+
+.km-store-map iframe {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 0;
+}
+
+.km-store-faq,
+.km-store-related,
+.km-store-articles {
+  margin-top: 40px;
+}
+
+.km-store-articles ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.km-store-faq > h2,
+.km-store-related > h2,
+.km-store-articles > h2 {
+  font-size: 26px;
+  margin: 0 0 16px;
+}
+
+.km-store-related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.km-store-related-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.km-store-related-card:hover {
+  border-color: var(--ink);
+  box-shadow: var(--pop);
+  transform: translate(-2px, -2px);
+  color: var(--ink);
+}
+
+.km-store-related-card img {
+  width: 64px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.km-store-related-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   KATEGORIE
+   ============================================================ */
+.km-category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.km-category-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.km-category-card:hover {
+  border-color: var(--ink);
+  background: var(--lime-soft);
+  color: var(--ink);
+}
+
+.km-category-card .cat-name {
+  min-width: 0;
+}
+
+.km-category-card .cat-count {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sand);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.km-category-card.km-category-card--bf {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.km-category-card.km-category-card--bf .cat-count {
+  background: var(--tomato-ink);
+  color: #fff;
+}
+
+.km-category-card.km-category-card--bf:hover {
+  background: var(--tomato-ink);
+  color: #fff;
+}
+
+.km-subcats {
+  margin-bottom: 26px;
+}
+
+.km-cat-stores {
+  margin: 0 0 26px;
+}
+
+.km-cat-stores h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+/* čipy: obchody, písmena, filtry */
+.km-store-chips,
+.km-cat-stores-list,
+.km-letter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.km-cat-store-chip,
+.km-letter-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: border-color .12s ease, background .12s ease;
+}
+
+.km-letter-chip {
+  min-width: 40px;
+  justify-content: center;
+  border-radius: 10px;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.km-cat-store-chip:hover,
+.km-letter-chip:hover {
+  border-color: var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* homepage: obchody s aktuálními kupóny — sloupcový seznam místo hromady čipů */
+.km-store-columns {
+  columns: 5 180px;
+  column-gap: 28px;
+  margin: 0;
+  padding: 18px 22px;
+  list-style: none;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.km-store-columns li {
+  break-inside: avoid;
+  padding: 3px 0;
+}
+
+.km-store-columns a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.km-store-columns a:hover {
+  color: var(--tomato-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* ============================================================
+   /OBCHODY/ — filtry a abeceda
+   ============================================================ */
+.km-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+
+.km-letters a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 9px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.km-letters a:hover {
+  border-color: var(--ink);
+  background: var(--lime-soft);
+  color: var(--ink);
+}
+
+.km-letters a.km-letter-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.km-cats {
+  margin-bottom: 12px;
+}
+
+.km-cats a {
+  min-width: 0;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.km-cats a small {
+  margin-left: 4px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.km-cats a.km-letter-active small {
+  color: rgba(255, 255, 255, .7);
+}
+
+.km-stores-summary {
+  font-size: 14px;
+  color: var(--ink-3);
+  margin: 6px 0 14px;
+}
+
+.km-stores-bf {
+  margin: 4px 0 18px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--butter);
+  font-size: 15px;
+}
+
+.km-stores-letter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 800;
+  padding: 18px 0 10px;
+  margin-bottom: 14px;
+}
+
+.km-stores-letter::after {
+  content: "";
+  flex: 1;
+  border-top: var(--bw) dashed var(--line-strong);
+}
+
+.km-stores-grid {
+  margin-bottom: 24px;
+}
+
+.km-page-sub {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* ============================================================
+   VÝPIS KUPÓNŮ /slevove-kupony/ (sidebar) + blog
+   ============================================================ */
+.km-page-title {
+  font-size: 40px;
+  margin: 4px 0 10px;
+}
+
+.km-intro-text {
+  font-size: 17px;
+  color: var(--ink-2);
+  line-height: 1.6;
+  max-width: 760px;
+  margin-bottom: 24px;
+}
+
+.km-coupons-layout {
+  display: flex;
+  gap: 34px;
+  align-items: flex-start;
+}
+
+.km-coupons-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.km-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+}
+
+.km-sidebar-box {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.km-sidebar-box h3 {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+
+.km-sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.km-sidebar-list li {
+  border-bottom: 1px dashed var(--line);
+}
+
+.km-sidebar-list li:last-child {
+  border-bottom: 0;
+}
+
+.km-sidebar-list li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.km-sidebar-list li a:hover {
+  color: var(--tomato-ink);
+}
+
+.km-sidebar-list li a .count {
+  flex-shrink: 0;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--sand);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.km-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.km-filter-bar a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.km-filter-bar a:hover {
+  background: var(--lime-soft);
+  color: var(--ink);
+}
+
+.km-filter-bar a.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* stránkování */
+.km-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 30px 0 6px;
+  margin: 0;
+}
+
+.km-pagination a,
+.km-pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.km-pagination a:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--pop);
+  color: var(--ink);
+}
+
+.km-pagination .current {
+  background: var(--lime);
+}
+
+.km-pagination .dots {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* ============================================================
+   SEO BLOK + FAQ
+   ============================================================ */
+.km-seo-block {
+  padding: 32px 36px;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.km-seo-block h2 {
+  font-size: 26px;
+  margin: 0 0 14px;
+}
+
+.km-seo-block p {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  margin: 0 0 12px;
+}
+
+.km-seo-block p:last-child {
+  margin-bottom: 0;
+}
+
+.km-faq {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.km-faq-item {
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-md);
+  transition: border-color .15s ease;
+}
+
+.km-faq-item[open] {
+  border-color: var(--ink);
+}
+
+.km-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.km-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.km-faq-item summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231A1A1A' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 14px no-repeat;
+  transition: transform .2s ease, background-color .2s ease;
+}
+
+.km-faq-item[open] summary::after {
+  transform: rotate(45deg);
+  background-color: var(--lime);
+}
+
+.km-faq-item .km-faq-answer,
+.km-faq-item > p {
+  padding: 0 20px 18px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.km-faq-item .km-faq-answer p {
+  margin: 0 0 8px;
+}
+
+.km-faq-item .km-faq-answer p:last-child {
+  margin-bottom: 0;
+}
+
+/* FAQ kategorií a hubů je bez <details> (h3 + p) */
+.km-faq-item > h3 {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0;
+  padding: 16px 20px 6px;
+}
+
+/* ============================================================
+   MAGAZÍN / BLOG
+   ============================================================ */
+.km-magazine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.km-magazine-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+  color: var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.km-magazine-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--pop);
+  color: var(--ink);
+}
+
+.km-magazine-card-img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  background: var(--sand);
+  border-bottom: var(--bw) solid var(--ink);
+}
+
+div.km-magazine-card-img {
+  background: var(--sand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23CDBFAD' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M8.6 7.5 20 16M8.6 16.5 20 8'/%3E%3C/svg%3E") center / 56px no-repeat;
+}
+
+.km-magazine-card-body {
+  padding: 16px 18px 20px;
+}
+
+.km-magazine-card-body h3 {
+  font-size: 18px;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+
+.km-magazine-card-body .meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+
+.km-magazine-card-body p {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.km-article {
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+.km-article-header {
+  display: block !important;
+  margin-bottom: 26px;
+}
+
+.km-article-cat {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.km-article-cat:hover {
+  color: var(--ink);
+  background: var(--butter);
+}
+
+.km-article-header h1 {
+  font-size: 44px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+
+.km-article-meta {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.km-article-feature {
+  margin-bottom: 30px;
+  overflow: hidden;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+}
+
+.km-article-feature img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.km-article-body {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #2A2724;
+}
+
+.km-article-body h2 {
+  font-size: 28px;
+  margin: 1.7em 0 .5em;
+}
+
+.km-article-body h3 {
+  font-size: 21px;
+  margin: 1.4em 0 .4em;
+}
+
+.km-article-body p {
+  margin: 0 0 1.2em;
+}
+
+.km-article-body img {
+  border-radius: var(--r-md);
+  margin: 1em 0;
+}
+
+.km-article-body a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--tomato);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.km-article-body ul,
+.km-article-body ol {
+  margin: 0 0 1.2em;
+  padding-left: 1.4em;
+}
+
+.km-article-body li {
+  margin-bottom: .4em;
+}
+
+.km-article-body blockquote {
+  margin: 1.4em 0;
+  padding: 14px 20px;
+  border-left: 4px solid var(--lime);
+  background: var(--paper);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  color: var(--ink-2);
+}
+
+.km-article-tags {
+  margin-top: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.km-article-tags a {
+  padding: 5px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.km-article-tags a:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ============================================================
+   KONTAKTY
+   ============================================================ */
+.km-kontakt-head {
+  margin: 8px 0 30px;
+}
+
+.km-kontakt-head h1 {
+  font-size: 42px;
+  margin: 0 0 10px;
+}
+
+.km-kontakt-head p {
+  font-size: 17px;
+  color: var(--ink-2);
+  max-width: 620px;
+  margin: 0;
+}
+
+.km-kontakt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.km-kontakt-card {
+  padding: 24px 24px 20px;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+}
+
+.km-kontakt-card::before {
+  content: none;
+}
+
+.km-kontakt-card h2 {
+  font-size: 20px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: var(--bw) dashed var(--line-strong);
+}
+
+.km-kontakt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+
+.km-kontakt-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+}
+
+.km-kontakt-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.km-kontakt-value a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--tomato);
+  text-decoration-thickness: 2px;
+}
+
+.km-kontakt-dph {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--butter);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.km-kontakt-legal {
+  margin-top: 22px;
+  padding: 14px 18px;
+  border: var(--bw) dashed var(--line-strong);
+  border-radius: var(--r-md);
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* obecná stránka (podmínky, GDPR) — parent page.php */
+.page-template-default main .white-block,
+.single-post .white-block {
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: none;
+}
+
+/* ============================================================
+   JEDEN KUPÓN (noindex detail), 404, hledání
+   ============================================================ */
+.km-single-coupon {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 30px;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--pop-lg);
+}
+
+.km-single-coupon h1 {
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+
+.km-single-coupon-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.km-single-coupon .coupon-action-button,
+.km-single-coupon .km-cta-btn {
+  max-width: 340px;
+  margin: 18px 0;
+}
+
+.km-404 {
+  max-width: 720px;
+  margin: 30px auto 0;
+  text-align: center;
+}
+
+.km-404-ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 24px;
+  padding: 10px 22px;
+  background: var(--lime);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  box-shadow: var(--pop);
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 54px;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
+
+.km-404 h1 {
+  font-size: 40px;
+}
+
+.km-404 p {
+  color: var(--ink-2);
+  font-size: 17px;
+}
+
+.km-404 .km-search {
+  max-width: 520px;
+  margin: 24px auto 34px;
+}
+
+.km-404 .km-search input {
+  height: 54px;
+  box-shadow: var(--pop);
+}
+
+.km-404 .km-store-grid {
+  text-align: left;
+}
+
+.km-search-results {
+  padding: 8px 0 20px;
+}
+
+.km-search-results h1 {
+  font-size: 38px;
+  margin-bottom: 18px;
+}
+
+.km-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: #fff !important;
+  font-weight: 700;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.km-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--tomato);
+}
+
+.km-btn--light {
+  background: var(--paper);
+  color: var(--ink) !important;
+}
+
+/* ============================================================
+   LETÁKY
+   ============================================================ */
+.km-letak-hub-header,
+.km-letak-obchod-header,
+.km-letak-header {
+  margin: 4px 0 26px;
+}
+
+.km-letak-header h1,
+.km-letak-obchod-header h1,
+.km-letak-hub-header h1 {
+  font-size: 40px;
+  margin: 0 0 10px;
+}
+
+.km-letak-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.km-letak-plati,
+.km-letak-budouci,
+.km-letak-vyprsel {
+  padding: 3px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.km-letak-plati {
+  background: var(--lime);
+}
+
+.km-letak-budouci {
+  background: var(--butter);
+}
+
+.km-letak-vyprsel {
+  background: var(--sand);
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+.km-letak-stran {
+  font-weight: 600;
+}
+
+.km-letak-obchod {
+  font-weight: 700;
+  border-bottom: var(--bw) solid var(--tomato);
+}
+
+.km-letak-upozorneni {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: var(--bw) dashed var(--tomato);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  font-size: 15px;
+}
+
+.km-letak-upozorneni a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.km-letak-krizodkaz {
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+
+.km-letak-mrizka {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.km-letak-dlazdice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.km-letak-dlazdice:hover {
+  transform: translate(-2px, -2px) rotate(-.6deg);
+  box-shadow: var(--pop);
+  color: var(--ink);
+}
+
+.km-letak-dlazdice img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 12 / 17;
+  object-fit: cover;
+  object-position: top;
+  background: var(--sand);
+  border-bottom: var(--bw) solid var(--ink);
+}
+
+.km-letak-dlazdice-titul {
+  padding: 10px 10px 2px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.km-letak-dlazdice-platnost {
+  padding: 0 10px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.km-letak-stitek {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--butter);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  transform: rotate(-4deg);
+}
+
+.km-letak-dlazdice--stary {
+  border-color: var(--line-strong);
+}
+
+.km-letak-dlazdice--stary img {
+  opacity: .6;
+  filter: saturate(.7);
+  border-bottom-color: var(--line-strong);
+}
+
+.km-letak-dlazdice--stary:hover img {
+  opacity: 1;
+  filter: none;
+}
+
+.km-letak-archiv-popis {
+  margin: -8px 0 14px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.km-letak-stranky {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 8px 0 32px;
+}
+
+.km-letak-strana {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  cursor: zoom-in;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.km-letak-strana:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--pop);
+}
+
+.km-letak-strana img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.km-letak-cislo {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-width: 28px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--ink);
+}
+
+.km-letak-obchody {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.km-letak-obchod-dlazdice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.km-letak-obchod-dlazdice:hover {
+  border-color: var(--ink);
+  box-shadow: var(--pop);
+  transform: translate(-2px, -2px);
+  color: var(--ink);
+}
+
+.km-letak-obchod-nazev {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.km-letak-obchod-pocet {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.km-letak-prazdny {
+  margin: 0;
+  padding: 20px;
+  border: var(--bw) dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink-2);
+}
+
+/* prohlížeč stránek letáku (km-ux.js) */
+.km-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 26, 26, .92);
+}
+
+.km-lb.is-open {
+  display: flex;
+}
+
+.km-lb img {
+  max-width: min(92vw, 900px);
+  max-height: 86vh;
+  width: auto;
+  height: auto;
+  background: #fff;
+  border-radius: 6px;
+  user-select: none;
+}
+
+.km-lb button {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.km-lb button:hover {
+  background: var(--lime);
+}
+
+.km-lb-close { top: 16px; right: 16px; }
+.km-lb-prev { left: 16px; top: 50%; margin-top: -24px; }
+.km-lb-next { right: 16px; top: 50%; margin-top: -24px; }
+
+.km-lb-count {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.km-lb-open {
+  overflow: hidden;
+}
+
+/* ============================================================
+   PATIČKA
+   ============================================================ */
+.km-footer {
+  position: relative;
+  margin-top: 56px;
+  padding: 44px 0 26px;
+  background: var(--sand);
+  border-top: var(--bw) dashed var(--ink);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.km-footer::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: max(20px, calc(50% - 580px));
+  width: 26px;
+  height: 24px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231A1A1A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M8.6 7.5 20 16M8.6 16.5 20 8'/%3E%3C/svg%3E") center / 22px no-repeat;
+}
+
+/* Odkaz „Preferovaný zdroj na Googlu" v patičce (25. 10. 2026) — stejný „nálepkový" styl jako tlačítka webu */
+.km-gsource {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  max-width: 340px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.km-gsource:hover,
+.km-gsource:focus-visible {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--tomato);
+  color: var(--ink);
+}
+
+.km-gsource:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.km-gsource-g { flex: 0 0 22px; }
+
+.km-gsource-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.km-gsource-txt strong { font-size: 14px; font-weight: 700; }
+
+.km-gsource-txt small { font-size: 12px; color: var(--ink-2); }
+
+.km-gsource-arrow {
+  margin-left: auto;
+  font-weight: 700;
+  transition: transform .15s ease;
+}
+
+.km-gsource:hover .km-gsource-arrow { transform: translateX(3px); }
+
+
+.km-footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 36px;
+}
+
+.km-footer-brand img {
+  height: 38px;
+  width: auto;
+  display: block;
+  margin-bottom: 14px;
+}
+
+.km-footer-brand p {
+  margin: 0 0 12px;
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+.km-footer h2 {
+  font-size: 16px;
+  margin: 4px 0 12px;
+}
+
+.km-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.km-footer li {
+  padding: 3px 0;
+}
+
+.km-footer a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.km-footer a:hover {
+  color: var(--tomato-ink);
+  text-decoration: underline;
+}
+
+.km-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 13px;
+}
+
+.km-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.km-footer-links li {
+  padding: 0;
+}
+
+.km-footer-disclosure {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--ink-3);
+  max-width: 860px;
+}
+
+/* ============================================================
+   MODAL S KÓDEM (parent Couponis #showCode)
+   ============================================================ */
+#showCode .modal-dialog {
+  max-width: 500px;
+  margin: 70px auto;
+  padding: 0 14px;
+}
+
+#showCode .modal-content,
+#showCode .coupon_modal_content {
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--pop-lg);
+  overflow: hidden;
+}
+
+#showCode .modal-header {
+  position: relative;
+  padding: 22px 56px 10px 24px;
+  border-bottom: 0;
+}
+
+#showCode .modal-header h4 {
+  font-family: var(--font-head);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left !important;
+  margin: 0;
+}
+
+#showCode .modal-header .close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 1;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: none;
+}
+
+#showCode .modal-header .close:hover {
+  background: var(--lime);
+}
+
+#showCode .modal-body {
+  padding: 10px 24px 20px;
+}
+
+#showCode .modal-body .store-image img {
+  max-height: 56px;
+  width: auto;
+  margin: 4px auto 14px;
+}
+
+#showCode input.coupon-code-modal,
+#showCode .coupon-code-modal {
+  display: block;
+  width: 100%;
+  height: 64px;
+  margin: 6px 0 10px;
+  padding: 0 14px;
+  border: var(--bw) dashed var(--ink);
+  border-radius: var(--r-md);
+  background: var(--lime-soft);
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-align: center;
+  color: var(--ink);
+  cursor: copy;
+  box-shadow: none;
+}
+
+#showCode a.coupon-code-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  border-style: solid;
+  color: #fff !important;
+  font-family: var(--font-body);
+  font-size: 17px;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+#showCode a.coupon-code-modal:hover {
+  background: var(--tomato-ink);
+  border-color: var(--tomato-ink);
+}
+
+input.coupon-code-modal.km-copied {
+  background: var(--lime) !important;
+  border-style: solid !important;
+}
+
+#showCode .coupon-code-copied {
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0 0 10px;
+}
+
+#showCode .coupon-code-copied a {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--tomato);
+}
+
+#showCode .coupon-works {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#showCode .coupon-works .feedback-wrap {
+  margin: 0;
+}
+
+#showCode .modal-body-share,
+#showCode .modal-footer {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding: 12px 24px;
+  font-size: 13px;
+}
+
+#showCode .modal-footer ul {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+#showCode .modal-footer a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.modal-backdrop.in {
+  opacity: .6;
+  background: var(--ink);
+}
+
+/* ============================================================
+   PARENT THEME — vypnuté části
+   ============================================================ */
+.top-header,
+.navigation,
+.copyrights,
+.footer-subscribe,
+.to_top {
+  display: none !important;
+}
+
+header:not(.km-article-header):not(.km-header) {
+  display: none !important;
+}
+
+.text-center { text-align: center; }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.hidden { display: none; }
+
+/* ============================================================
+   RESPONZIVITA
+   ============================================================ */
+@media (max-width: 1100px) {
+  .km-store-grid,
+  .km-stores-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .km-coupon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .km-category-grid,
+  .km-store-related-grid,
+  .km-letak-obchody {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .km-letak-mrizka {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .km-letak-stranky {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .km-coupons-layout {
+    flex-direction: column;
+  }
+
+  .km-sidebar {
+    width: 100%;
+    position: static;
+  }
+
+  .km-hero h1 {
+    font-size: 46px;
+  }
+
+  .km-header-inner {
+    gap: 18px;
+  }
+
+  .km-nav-list li a {
+    padding: 8px 9px;
+    font-size: 14px;
+  }
+
+  .km-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .km-header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0 0;
+    gap: 10px 14px;
+  }
+
+  .km-header .km-search {
+    order: 2;
+    flex: 1 1 200px;
+    max-width: none;
+  }
+
+  .km-header .km-nav {
+    order: 3;
+    flex: 1 0 100%;
+    margin: 0 -20px;
+    padding: 0 20px 8px;
+  }
+
+  .km-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .km-hero-stack {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .km-hero-ticket {
+    position: relative;
+    top: auto !important;
+    transform: none !important;
+  }
+
+  .km-hero-ticket:nth-child(3) {
+    display: none;
+  }
+
+  .km-coupon-list-item {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .km-coupon-list-icon {
+    padding: 16px 0 0 16px;
+    align-items: flex-start;
+  }
+
+  .km-coupon-list-icon img {
+    max-width: 76px;
+    max-height: 40px;
+  }
+
+  .km-coupon-list-content {
+    padding: 16px 16px 14px 14px;
+  }
+
+  .km-coupon-list-action {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    border-radius: 0 0 calc(var(--r-lg) - 2px) calc(var(--r-lg) - 2px);
+    border-left: 0;
+    border-top: var(--bw) dashed var(--line-strong);
+    padding: 12px 16px;
+  }
+
+  .km-coupon-list-action.km-cut--v::before {
+    top: -12px;
+    left: -12px;
+    bottom: auto;
+    clip-path: inset(0 0 0 calc(50% - 2px));
+  }
+
+  .km-coupon-list-action.km-cut--v::after {
+    top: -12px;
+    right: -12px;
+    left: auto;
+    bottom: auto;
+    clip-path: inset(0 calc(50% - 2px) 0 0);
+  }
+
+  .km-coupon-list-action .km-coupon-value {
+    min-width: 82px;
+  }
+
+  .km-coupon-list-action .km-coupon-value strong {
+    font-size: 24px;
+  }
+
+  .km-coupon-list-action .coupon-action-button {
+    flex: 1;
+  }
+
+  .km-store-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 22px 20px;
+    box-shadow: var(--pop);
+  }
+
+  .km-store-header-logo {
+    width: 160px;
+    height: 84px;
+  }
+
+  .km-store-header-info h1 {
+    font-size: 28px;
+  }
+
+  .km-kontakt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .km-magazine-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-height: 60px;
+  }
+
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+
+  .km-container {
+    padding: 0 16px;
+  }
+
+  .km-header .km-nav {
+    margin: 0 -16px;
+    padding: 0 16px 8px;
+  }
+
+  .km-logo img {
+    height: 34px;
+  }
+
+  .km-hero {
+    padding: 30px 0 28px;
+  }
+
+  .km-hero h1 {
+    font-size: 38px;
+  }
+
+  .km-hero-lead {
+    font-size: 16px;
+  }
+
+  .km-section {
+    padding-top: 32px;
+  }
+
+  .km-section-header h1,
+  .km-section-header h2 {
+    font-size: 24px;
+  }
+
+  .km-store-grid,
+  .km-stores-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .km-coupon-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .km-coupon-card:nth-child(n) {
+    transform: none;
+  }
+
+  .km-category-grid,
+  .km-store-related-grid,
+  .km-letak-obchody,
+  .km-magazine-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .km-letak-mrizka,
+  .km-letak-stranky {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .km-store-description,
+  .km-store-content,
+  .km-cat-content,
+  .km-seo-block {
+    padding: 22px 18px;
+  }
+
+  .km-page-title,
+  .km-search-results h1,
+  .km-letak-header h1,
+  .km-letak-obchod-header h1,
+  .km-letak-hub-header h1,
+  .km-kontakt-head h1,
+  .km-article-header h1 {
+    font-size: 30px;
+  }
+
+  .km-article-body {
+    font-size: 17px;
+  }
+
+  .km-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .km-store-columns {
+    columns: 2;
+    padding: 14px 16px;
+  }
+
+  #showCode .modal-dialog {
+    margin: 24px auto;
+  }
+
+  /* kompaktní sticky hlavička — na mobilu nesmí sníst čtvrtinu obrazovky */
+  .km-header-inner {
+    padding-top: 8px;
+    gap: 8px 12px;
+  }
+
+  .km-logo img {
+    height: 30px;
+  }
+
+  .km-header .km-search input {
+    height: 40px;
+    font-size: 15px;
+  }
+
+  .km-header .km-search-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .km-nav-list li a {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  .km-header .km-nav {
+    padding-bottom: 6px;
+  }
+
+  /* hlavička obchodu: logo vedle nadpisu, kupóny hned pod ní */
+  .km-store-header {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px 14px;
+    padding: 16px;
+    margin-bottom: 22px;
+  }
+
+  .km-store-header-logo {
+    width: 96px;
+    height: 60px;
+    padding: 6px;
+    grid-row: 1;
+  }
+
+  .km-store-header-info {
+    display: contents;
+  }
+
+  .km-store-header-info h1 {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    font-size: 23px;
+    margin: 0;
+  }
+
+  .km-store-header > .km-store-header-info:only-child h1 {
+    grid-column: 1 / -1;
+  }
+
+  .km-store-meta,
+  .km-store-intro,
+  .km-xmas-box,
+  .km-store-header-desc,
+  .km-store-header-actions {
+    grid-column: 1 / -1;
+  }
+
+  .km-xmas-box {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .km-store-intro {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .km-store-header-desc {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .km-visit-store {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .km-category-grid,
+  .km-store-related-grid,
+  .km-letak-obchody,
+  .km-magazine-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .km-coupon-list-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .km-coupon-list-icon {
+    justify-content: flex-start;
+    padding: 14px 16px 0;
+  }
+
+  .km-coupon-list-content {
+    padding: 8px 16px 14px;
+  }
+}
+
+/* ============================================================
+   KONEC PLATNOSTI A NALÉHAVOST (11. 10. 2026)
+   Jen skutečná data z feedu. „Končí za …" je nálepka, < 24 h tiká odpočet.
+   ============================================================ */
+.km-expire.soon {
+  padding: 2px 9px 2px 7px;
+  border-radius: 6px;
+  background: var(--tomato-ink);
+  color: #fff;
+  font-weight: 800;
+  transform: rotate(-1.5deg);
+}
+
+.km-expire.soon::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9 2h6'/%3E%3C/svg%3E");
+}
+
+.km-expire--live {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  letter-spacing: .02em;
+}
+
+.km-expire--ok {
+  color: #2F7D32;
+  font-weight: 600;
+}
+
+.km-expire--ok::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%232F7D32' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+}
+
+.km-expire--none::before {
+  content: none;
+}
+
+.km-expire.expired {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--sand);
+  color: var(--ink-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* skončený kupón: šedý, bez stínu, tlačítko „Skončilo" bez akce */
+.km-coupon-list-item.km-coupon-expired,
+.km-coupon-card.km-coupon-expired,
+.km-hero-ticket.km-coupon-expired {
+  opacity: 1;
+  filter: none;
+  border-color: var(--line-strong);
+  background: #F3EFE9;
+  box-shadow: none;
+  transform: none;
+}
+
+.km-coupon-expired img,
+.km-coupon-expired .km-coupon-value,
+.km-coupon-expired h3,
+.km-coupon-expired .km-badge {
+  filter: grayscale(1);
+  opacity: .55;
+}
+
+.km-coupon-expired .km-coupon-list-action,
+.km-coupon-expired .km-coupon-card-bottom {
+  background: #ECE6DD;
+}
+
+.km-coupon-expired .km-cut::before,
+.km-coupon-expired .km-cut::after,
+.km-coupon-expired.km-cut::before {
+  border-color: var(--line-strong);
+}
+
+.coupon-action-button.km-cta-dead,
+.km-coupon-expired .coupon-action-button {
+  background: var(--sand);
+  border-color: var(--line-strong);
+  color: var(--ink-3) !important;
+  cursor: not-allowed;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.coupon-action-button.km-cta-dead .code-text-full {
+  color: var(--ink-3) !important;
+}
+
+.coupon-action-button.km-cta-dead .code-text-full::after {
+  content: none;
+}
+
+.km-expired-section {
+  margin-top: 36px;
+}
+
+.km-hero-ticket > .km-expire {
+  position: absolute;
+  top: -13px;
+  right: 22px;
+  font-size: 12px;
+  z-index: 2;
+}
+
+.km-expired-section h2 {
+  font-size: 22px;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+
+.km-expired-section .km-section-sub {
+  margin: 0 0 14px;
+}
+
+.km-section--soon .km-section-header h2::after {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  margin-left: 10px;
+  vertical-align: -3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23C3341C' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9 2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* tlačítko „Zkopírovat kód" v modalu */
+.km-copy-btn {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin: 0 0 12px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.km-copy-btn:hover {
+  background: var(--tomato-ink);
+  border-color: var(--tomato-ink);
+}
+
+.km-copy-btn.is-done {
+  background: var(--lime);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ============================================================
+   MOBILE-FIRST (11. 10. 2026)
+   ============================================================ */
+
+/* sekce pod foldem se vykreslí až při scrollu */
+.km-section + .km-section,
+.km-store-description,
+.km-store-faq,
+.km-store-related,
+.km-store-map-card,
+.km-expired-section,
+.km-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+.km-header {
+  transition: transform .2s ease;
+}
+
+@media (max-width: 900px) {
+  /* Menu se při scrollu dolů zasune (km-ux.js), hledání zůstává.
+     Řádek menu visí pod hlavičkou absolutně a místo pro něj drží margin hlavičky,
+     takže zasunutí NEMĚNÍ výšku stránky. Do 12. 10. 2026 ho schovával display:none:
+     obsah poskočil o výšku menu, prohlížeč posun dorovnal, skript to vzal jako scroll
+     nahoru a menu zase ukázal → problikávání (~260 přepnutí na jeden scroll). */
+  .km-header {
+    --km-nav-h: 48px;
+    border-bottom: 0;
+    margin-bottom: var(--km-nav-h);
+    transition: box-shadow .15s ease;
+  }
+
+  .km-header-inner {
+    padding-bottom: 8px;
+  }
+
+  .km-header .km-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--km-nav-h);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 16px 6px;
+    background: var(--bg);
+    border-bottom: var(--bw) solid var(--ink);
+    transition: opacity .15s ease, transform .15s ease, visibility 0s;
+  }
+
+  /* náznak, že menu pokračuje doprava (maska by zprůhlednila i pozadí řádku) */
+  .km-header::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 48px;
+    height: calc(var(--km-nav-h) - var(--bw));
+    background: linear-gradient(90deg, rgba(255, 248, 238, 0), var(--bg) 80%);
+    pointer-events: none;
+    transition: opacity .15s ease;
+  }
+
+  .km-header--compact {
+    box-shadow: 0 var(--bw) 0 var(--ink);
+  }
+
+  .km-header--compact .km-nav {
+    opacity: 0;
+    transform: translateY(-10px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease, visibility 0s .15s;
+  }
+
+  .km-header--compact::after {
+    opacity: 0;
+  }
+
+  .km-nav-list li a {
+    min-height: 40px;
+  }
+
+  /* čipy, písmena a filtry v jednom posuvném řádku místo 3–4 řádků */
+  .km-letters,
+  .km-filter-bar,
+  .km-cat-stores-list,
+  .km-store-chips,
+  .km-letter-strip,
+  .km-hero-popular {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+    margin-left: -20px;
+    margin-right: -20px;
+    padding: 2px 20px 6px;
+  }
+
+  .km-letters::-webkit-scrollbar,
+  .km-filter-bar::-webkit-scrollbar,
+  .km-cat-stores-list::-webkit-scrollbar,
+  .km-store-chips::-webkit-scrollbar,
+  .km-letter-strip::-webkit-scrollbar,
+  .km-hero-popular::-webkit-scrollbar {
+    display: none;
+  }
+
+  .km-letters a,
+  .km-filter-bar a,
+  .km-cat-store-chip,
+  .km-letter-chip,
+  .km-hero-popular a {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    white-space: nowrap;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .km-hero-popular > span {
+    flex-shrink: 0;
+    scroll-snap-align: start; /* jinak se pás přichytí k prvnímu čipu a popisek „Oblíbené:" uřízne */
+  }
+
+  /* modal s kódem jako „bottom sheet" — palcem dosažitelný */
+  #showCode.modal {
+    padding: 0 !important;
+  }
+
+  #showCode .modal-dialog {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    transform: none !important;
+  }
+
+  #showCode .modal-content,
+  #showCode .coupon_modal_content {
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: km-sheet .22s ease-out;
+  }
+
+  #showCode .modal-header::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 44px;
+    height: 5px;
+    margin-left: -22px;
+    border-radius: 3px;
+    background: var(--line-strong);
+  }
+
+  #showCode input.coupon-code-modal {
+    height: 70px;
+    font-size: 28px;
+  }
+}
+
+@keyframes km-sheet {
+  from { transform: translateY(40px); opacity: .4; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .km-letters,
+  .km-filter-bar,
+  .km-cat-stores-list,
+  .km-store-chips,
+  .km-letter-strip,
+  .km-hero-popular {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    scroll-padding-inline: 16px;
+  }
+
+  /* dotykové cíle ≥ 44 px */
+  .km-pagination a,
+  .km-pagination span {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .km-faq-item summary {
+    min-height: 52px;
+    padding: 14px 16px;
+  }
+
+  .km-faq-item .km-faq-answer,
+  .km-faq-item > p {
+    padding: 0 16px 16px;
+  }
+
+  .km-faq-item > h3 {
+    padding: 14px 16px 6px;
+  }
+
+  .km-coupon-list-action .coupon-action-button,
+  .km-coupon-card-bottom .coupon-action-button {
+    height: 52px;
+    font-size: 16px;
+  }
+
+  .km-sidebar-list li a {
+    min-height: 44px;
+  }
+
+  .km-footer li {
+    padding: 0;
+  }
+
+  .km-footer li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .km-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 18px;
+  }
+
+  .km-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  /* „Končí brzy" a TOP kupóny: na mobilu vodorovný karusel, ať homepage není nekonečná */
+  .km-section--soon .km-coupon-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    margin: 0 -16px;
+    padding: 4px 16px 10px;
+    scrollbar-width: none;
+  }
+
+  .km-section--soon .km-coupon-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .km-section--soon .km-coupon-card {
+    flex: 0 0 84%;
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .km-hero-ticket,
+  .km-coupon-card,
+  .km-badge-exclusive,
+  .km-hero-kicker,
+  .km-404-ticket {
+    transform: none !important;
+  }
+}
+
+/* ============================================================
+   LOGA OBCHODŮ — JEDNOTNÁ VIZUÁLNÍ VÁHA (12. 10. 2026)
+   Logo mívá poměr stran od 1:1 do 13:1. Stejná výška dělala široká loga titěrná,
+   stejná šířka čtvercová obří. Tady má každé logo PODOBNOU PLOCHU: šířka = --sz × √(poměr),
+   shora omezená šířkou (--maxw) a výškou (--maxh). `--k` = √(w/h) píše PHP (kuponmat_logo_k).
+   Rozměry jsou jen v proměnných kontextů níž — ladí se na jednom místě.
+   ============================================================ */
+img.km-logo {
+  display: block;
+  width: min(var(--maxw, 120px), calc(var(--sz, 52px) * var(--k, 1.5)), calc(var(--maxh, 44px) * var(--k, 1.5) * var(--k, 1.5)));
+  height: auto;
+  max-width: none;
+  max-height: none;
+  flex-shrink: 0;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.km-coupon-list-icon { --sz: 62px; --maxw: 132px; --maxh: 54px; }
+.km-coupon-card-store { --sz: 52px; --maxw: 118px; --maxh: 42px; }
+.km-store-card { --sz: 50px; --maxw: 124px; --maxh: 44px; }
+.km-store-related-card { --sz: 36px; --maxw: 84px; --maxh: 32px; }
+.km-hero-ticket-store { --sz: 40px; --maxw: 88px; --maxh: 34px; }
+.km-store-header-logo img.km-logo { width: auto; max-width: 100%; max-height: 100%; }
+
+@media (max-width: 900px) {
+  /* sloupec s logem v seznamu kupónů: 92 → 108 px, ať se široká loga dají přečíst */
+  .km-coupon-list-item { grid-template-columns: 108px minmax(0, 1fr); }
+  .km-coupon-list-icon { --sz: 48px; --maxw: 84px; --maxh: 42px; padding: 16px 0 0 16px; }
+}
+
+@media (max-width: 400px) {
+  /* karta kupónu se skládá pod sebe → logo má celý řádek */
+  .km-coupon-list-item { grid-template-columns: minmax(0, 1fr); }
+  .km-coupon-list-icon { --sz: 54px; --maxw: 120px; --maxh: 44px; }
+  .km-store-card { --sz: 44px; --maxw: 104px; --maxh: 40px; }
+}
+
+/* karty obchodů: logo má pevný slot, takže názvy pod ním začínají všude ve stejné výšce */
+.km-store-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--maxh) auto;
+  align-content: start;
+  align-items: start;
+  gap: 10px;
+}
+
+.km-store-card > img.km-logo,
+.km-store-card > .km-store-initial {
+  align-self: center;
+  justify-self: start;
+}
+
+/* ============================================================
+   PŘEHLED NABÍDEK V TEXTU OBCHODU (12. 10. 2026)
+   ============================================================ */
+.km-offer-table-wrap {
+  margin: 14px 0 12px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.km-offer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.km-offer-table th,
+.km-offer-table td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.km-offer-table thead th {
+  background: var(--sand);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.km-offer-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.km-offer-table td:nth-child(2) {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--tomato-ink, #C3341C);
+}
+
+@media (max-width: 640px) {
+  .km-offer-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .km-offer-table,
+  .km-offer-table tbody,
+  .km-offer-table tr,
+  .km-offer-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .km-offer-table tr {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+
+  .km-offer-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .km-offer-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 4px 14px;
+    border: 0;
+  }
+
+  .km-offer-table td::before {
+    content: attr(data-label);
+    flex: 0 0 76px;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}
+
+/* === Akce podle produktu (/akce/) === */
+.km-akce-tabulka-wrap { overflow-x: auto; }
+.km-akce-tabulka { width: 100%; border-collapse: collapse; font-size: 15px; }
+.km-akce-tabulka th, .km-akce-tabulka td { padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,.12); text-align: left; vertical-align: top; }
+.km-akce-tabulka th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+.km-akce-baleni { opacity: .7; font-size: 13px; }
+.km-akce-puvodni { opacity: .6; margin-left: 6px; font-size: 13px; }
+.km-akce-sleva { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #e8472f; color: #fff; font-size: 12px; font-weight: 700; }
+@media (max-width: 720px) {
+  .km-akce-tabulka thead { display: none; }
+  .km-akce-tabulka, .km-akce-tabulka tbody, .km-akce-tabulka tr, .km-akce-tabulka td { display: block; width: 100%; }
+  .km-akce-tabulka tr { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,.15); }
+  .km-akce-tabulka td { border: 0; padding: 3px 0; }
+  .km-akce-tabulka td::before { content: attr(data-l) ": "; opacity: .6; font-size: 12px; }
+}
+
+/* Tematické skupiny kupónů na stránce obchodu */
+.km-coupon-group-heading { margin: 26px 0 10px; font-size: 20px; line-height: 1.25; }
+.km-coupon-group-count { opacity: .55; font-weight: 500; font-size: .8em; }
+
+/* Cookie lišta */
+.km-consent { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 99999; max-width: 760px; margin: 0 auto; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 18px; background: var(--ink, #1A1A1A); color: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.km-consent[hidden] { display: none; }
+.km-consent-text { flex: 1 1 320px; font-size: 14px; line-height: 1.45; }
+.km-consent-text p { margin: 4px 0 0; color: rgba(255,255,255,.82); }
+.km-consent-text a { color: var(--lime, #C6F04D); text-decoration: underline; }
+.km-consent-actions { display: flex; gap: 10px; flex: 0 0 auto; }
+.km-consent-btn { min-height: 44px; padding: 10px 18px; border-radius: 10px; border: 0; font-weight: 700; font-size: 14px; cursor: pointer; }
+.km-consent-btn--yes { background: var(--lime, #C6F04D); color: #1A1A1A; }
+.km-consent-btn--no { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+@media (max-width: 560px) { .km-consent-actions { width: 100%; } .km-consent-btn { flex: 1; } }
+
+/* Právní stránky a kontakty */
+.km-legal { max-width: 860px; margin: 8px auto 48px; }
+.km-legal-head h1 { margin: 0 0 6px; }
+.km-legal-date { margin: 0 0 22px; color: var(--ink-3, #6F6861); font-size: 14px; }
+.km-legal-toc { margin: 0 0 28px; padding: 16px 20px; background: var(--lime-soft, #EEFAC9); border-radius: 12px; font-size: 15px; }
+.km-legal-toc ol { margin: 8px 0 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; }
+.km-legal-toc a { color: var(--ink, #1A1A1A); text-decoration: underline; text-underline-offset: 2px; }
+.km-legal-body { line-height: 1.7; font-size: 16px; }
+.km-legal-body h2 { margin: 34px 0 10px; font-size: 22px; scroll-margin-top: 90px; }
+.km-legal-body h3 { margin: 22px 0 6px; font-size: 17px; }
+.km-legal-body p, .km-legal-body li { color: var(--ink-2, #57514B); }
+.km-legal-body ul { padding-left: 22px; }
+.km-legal-body li { margin-bottom: 6px; }
+.km-legal-body a { color: var(--tomato-ink, #C3341C); text-decoration: underline; text-underline-offset: 2px; }
+.km-contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; margin: 22px 0; }
+.km-contact-card { padding: 22px 22px 18px; background: #fff; border: 1px solid rgba(0,0,0,.1); border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.05); }
+.km-contact-card h2 { margin: 0 0 12px; font-size: 18px; }
+.km-contact-card dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.km-contact-card dt { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3, #6F6861); padding-top: 3px; }
+.km-contact-card dd { margin: 0; color: var(--ink, #1A1A1A); }
+.km-contact-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-3, #6F6861); }
+.km-contact-legal { margin-top: 18px; font-size: 14px; }
+@media (max-width: 640px) { .km-legal-toc ol { columns: 1; } .km-contact-card dl { grid-template-columns: 1fr; gap: 2px; } .km-contact-card dd { margin-bottom: 8px; } }
+
+/* Kasina (13. 10. 2026) */
+.km-kasina-warn { margin: 12px 0 20px; padding: 12px 16px; border-left: 4px solid #c0392b; background: #fdf3f1; font-size: 14px; line-height: 1.5; }
+.km-kasina-list { margin: 8px 0 0; padding-left: 20px; }
+.km-kasina-list li { margin: 4px 0; }
+
+/* odkaz na SK dvojče obchodu (kuponmat.sk), 7. 11. 2026 */
+.km-sk-twin { margin: 8px 0 0; font-size: 14px; color: var(--ink-2, #57514B); }
+.km-sk-twin a { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Co je v letáku (29. 11. 2026) */
+.km-letak-akce .km-table-wrap { overflow-x: auto; }
+.km-letak-akce-tab { width: 100%; border-collapse: collapse; font-size: 15px; }
+.km-letak-akce-tab th, .km-letak-akce-tab td { padding: 8px 10px; border-bottom: 1px solid rgba(0,0,0,.08); text-align: left; vertical-align: top; }
+.km-letak-akce-tab td:nth-child(n+2), .km-letak-akce-tab th:nth-child(n+2) { white-space: nowrap; }
+.km-letak-akce-tab small { opacity: .7; }
+.km-letak-akce-pozn { font-size: 13px; opacity: .75; margin-top: 8px; }
+
+/* ============================================================
+   Hlasování u kuponů (1. 12. 2026): řádek pod štítky + blok v modalu s kódem
+   ============================================================ */
+.km-votes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.km-votes .km-vote-ok { color: #3F6B00; }
+.km-votes .km-vote-warn { color: var(--tomato-ink); font-weight: 700; }
+.km-vote-sep { color: var(--ink-3); }
+
+.km-vote-box {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  text-align: center;
+}
+.km-vote-q { margin: 0 0 10px; font-weight: 800; font-size: 15px; color: var(--ink); }
+.km-vote-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.km-vote-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+.km-vote-btn:hover { background: var(--sand); }
+.km-vote-btn:focus-visible { outline: 3px solid var(--tomato); outline-offset: 2px; }
+.km-vote-btn:disabled { opacity: .6; cursor: progress; }
+.km-vote-btn[aria-pressed="true"] { background: var(--lime); }
+.km-vote-btn[data-vote="failed"][aria-pressed="true"] { background: var(--butter); border-color: var(--tomato-ink); }
+.km-vote-msg { margin: 8px 0 0; min-height: 1.3em; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 480px) {
+  .km-vote-btn { flex: 1 1 100%; }
+}
+
+/* původní „Fungovalo to?“ z pluginu (ikony palec nahoru/dolů se v redesignu nevykreslují, hlasuje se přes cookie) nahrazují naše tlačítka */
+#showCode .coupon-works { display: none; }
+
+/* 12. 12. 2026: Doručení do Vánoc — box na stránce obchodu (includes/vanoce-doruceni.php) */
+.km-xmas-box {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  max-width: 720px;
+  border-left: 3px solid #B3261E;
+  background: #FBF1EF;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.km-xmas-box strong { color: #8C1D18; }
+.km-xmas-zdroj { font-size: 13px; opacity: .85; }
+.km-xmas-box a { white-space: nowrap; }
+
+/* 19. 12. 2026: brand spelling people search („Známé také jako …“) under the store H1 */
+.km-store-alias { margin: 2px 0 6px; font-size: 14px; color: #5b6472; }
+.km-store-alias strong { color: inherit; font-weight: 600; }

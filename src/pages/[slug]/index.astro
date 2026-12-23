@@ -1,0 +1,14 @@
+---
+/** Root-level WP URLs: pages (by template) and blog posts (/%postname%/). */
+import Wp from '../../layouts/Wp.astro';
+import { routablePages, renderPage } from '../../tpl/pages';
+import { only } from '../../wp/only';
+export function getStaticPaths() {
+  if (!only('pages')) return [];
+  return routablePages().map((p) => ({ params: { slug: p.slug }, props: { id: p.id } }));
+}
+import { db } from '../../wp/db';
+const p = db().postById.get(Astro.props.id)!;
+const { ctx, main } = renderPage(p);
+---
+<Wp ctx={ctx} main={main} />
