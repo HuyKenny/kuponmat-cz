@@ -12,7 +12,7 @@ import { esc_attr, esc_html, esc_url, get_post, get_post_meta, get_term_meta, ht
 import {
   couponis_is_exclusive, km_get_the_title, km_kasina_is_coupon, kuponmat_clean_coupon_title, kuponmat_coupon_is_expired, kuponmat_get_coupon_store,
   kuponmat_get_store_image, kuponmat_get_store_logo_simple, kuponmat_v2_coupon_type, kuponmat_v2_days_left, kuponmat_v2_dm, kuponmat_v2_expire_ts,
-  kuponmat_v2_in_feed, kuponmat_v2_verified_dm, the_content,
+  kuponmat_v2_in_feed, kuponmat_v2_verified_dm, the_content, U,
 } from './store-helpers';
 
 export interface LoopContext {
@@ -37,11 +37,11 @@ export function kuponmat_v2_coupon_value(title: string, type: number = 1): Coupo
   if (m) { const pct = Number(m[2]); if (pct > 0 && pct <= 95) return { small: m[1] ? 'až' : 'sleva', big: `${pct} %`, kind: 'pct' }; }
   m = t.match(/(až\s+)?(\d{1,3}(?:[ .]\d{3})*|\d+)\s*(?:Kč|,-\s*Kč|CZK)/iu);
   if (m) { const kc = Number(m[2].replace(/\D/g, '')); if (kc > 0 && kc < 100000) return { small: m[1] ? 'až' : 'sleva', big: number_format(kc, 0, ',', ' ') + ' Kč', kind: 'kc' }; }
-  if (/doprav\w*\s+zdarma|poštovné\s+zdarma|doručení\s+zdarma/iu.test(t)) return { small: '', big: 'Doprava zdarma', kind: 'text' };
-  m = t.match(/\b(\d)\s*\+\s*(\d)\b/u);
+  if (U(/doprav\w*\s+zdarma|poštovné\s+zdarma|doručení\s+zdarma/iu).test(t)) return { small: '', big: 'Doprava zdarma', kind: 'text' };
+  m = t.match(U(/\b(\d)\s*\+\s*(\d)\b/u));
   if (m) return { small: 'akce', big: `${m[1]}+${m[2]}`, kind: 'pct' };
   if (/dárek|dárk/iu.test(t)) return { small: '', big: 'Dárek', kind: 'text' };
-  if (/\bzdarma\b/iu.test(t)) return { small: '', big: 'Zdarma', kind: 'text' };
+  if (U(/\bzdarma\b/iu).test(t)) return { small: '', big: 'Zdarma', kind: 'text' };
   if (Number(type) === 3) return { small: '', big: 'Akce', kind: 'type' };
   return { small: '', big: 'Kód', kind: 'type' };
 }
@@ -125,12 +125,12 @@ export function kuponmat_v2_discount_info(postId: number): { pct: number; czk: n
     const pm = [...t.matchAll(/(\d{1,2})\s?%/gu)];
     if (pm.length) {
       out.pct = Math.max(...pm.map((m) => Number(m[1])));
-      out.upto = /\baž\b|\baz\b|\bdo\s\d{1,2}\s?%/u.test(t);
+      out.upto = U(/\baž\b|\baz\b|\bdo\s\d{1,2}\s?%/u).test(t);
     }
     if (/slev|dolů|dolu|zpět|zpet|kredit|ušetř|usetr/u.test(t)) {
       // PHP works on bytes: offsets for the „nad/za/od…“ look-behind are taken on the prefix substring
-      for (const m of t.matchAll(/(?<!\d)(\d{1,3}(?:[ \u00a0]\d{3})+|\d+)\s?(?:kč|kc\b|,-)/gu)) {
-        if (/(?:\bnad|\bza|\bod|\bdo|\bpři nákupu|\bpri nakupu|\bcena|\bjen)\s*$/u.test(t.slice(0, m.index))) continue;
+      for (const m of t.matchAll(U(/(?<!\d)(\d{1,3}(?:[ \u00a0]\d{3})+|\d+)\s?(?:kč|kc\b|,-)/gu))) {
+        if (U(/(?:\bnad|\bza|\bod|\bdo|\bpři nákupu|\bpri nakupu|\bcena|\bjen)\s*$/u).test(t.slice(0, m.index))) continue;
         const v = Number(m[1].replace(/\D/g, ''));
         if (v < 20) continue;
         out.czk = v;
@@ -160,7 +160,7 @@ export function kuponmat_v2_coupon_group(postId: number): string {
   const t = km_get_the_title(postId).toLocaleLowerCase('cs');
   if (/doprav|poštovn|postovn|výdejn|vydejn|osobní odběr|osobni odber/u.test(t)) return 'doprava';
   if (/newsletter|odběr novinek|odber novinek|první nákup|prvni nakup|registrac|uvítac|uvitac/u.test(t)) return 'newsletter';
-  if (/klub|věrnost|vernost|bonus|body\b|program|cashback|karta|členstv|clenstv/u.test(t)) return 'klub';
+  if (U(/klub|věrnost|vernost|bonus|body\b|program|cashback|karta|členstv|clenstv/u).test(t)) return 'klub';
   if (/vrácení|vraceni|vrátit|reklamac|záruk|zaruk|výměn|vymen/u.test(t)) return 'vraceni';
   if (/splátk|splatk|na splátky|platb|poukaz|dárkov|darkov/u.test(t)) return 'splatky';
   if (/výprodej|vyprodej|outlet|doprodej|akce|sleva|slevy|bazar|rozbalen/u.test(t)) return 'vyprodej';
@@ -194,7 +194,7 @@ export function renderCouponListItem(p: Post, ctx: Partial<LoopContext> = {}): s
   const title = km_get_the_title(p);
   let ct = kuponmat_clean_coupon_title(title);
   if (store && isStoreTax) {
-    const sn = html_entity_decode(store.name).replace(/[.\\+*?[^\]$(){}=!<>|:\-#~]/g, '\\$&');
+    const sn = html_entity_decode(store.name).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'); // preg_quote (u-mode safe subset)
     const t2 = ct.replace(new RegExp(`\\s+(?:na|v|ve|u|od|z|pro)\\s+${sn}\\s*$`, 'iu'), '');
     if (mb_strlen(t2) >= 12) ct = t2;
   }

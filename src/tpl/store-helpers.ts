@@ -16,6 +16,40 @@ import { kuponmat_cs_plural } from '../wp/theme';
 
 const memo = <T>(m: Map<any, T>, k: any, f: () => T): T => { if (m.has(k)) return m.get(k)!; const v = f(); m.set(k, v); return v; };
 
+/**
+ * PHP sets PCRE2_UCP together with UTF for the /u modifier, so \w, \b and \d are Unicode-aware there
+ * („\baž\b“ matches in PHP). JS \w/\b stay ASCII even with the u flag → rewrite the pattern once.
+ */
+const _ucp = new Map<string, RegExp>();
+const UW = '\\p{L}\\p{N}\\p{Mn}\\p{Pc}';
+export function U(re: RegExp): RegExp {
+  const key = re.source + '/' + re.flags;
+  let out = _ucp.get(key);
+  if (out) { out.lastIndex = 0; return out; }
+  let s = '', inCls = false;
+  const src = re.source;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '\\') {
+      const n = src[i + 1];
+      if (n === 'w') s += inCls ? UW : `[${UW}]`;
+      else if (n === 'W') s += inCls ? '\\W' : `[^${UW}]`;
+      else if (n === 'd') s += inCls ? '\\p{Nd}' : '\\p{Nd}';
+      else if (n === 'b' && !inCls) s += `(?:(?<=[${UW}])(?![${UW}])|(?<![${UW}])(?=[${UW}]))`;
+      else if (n === 'B' && !inCls) s += `(?:(?<=[${UW}])(?=[${UW}])|(?<![${UW}])(?![${UW}]))`;
+      else s += c + n;
+      i++;
+      continue;
+    }
+    if (c === '[' && !inCls) inCls = true;
+    else if (c === ']' && inCls) inCls = false;
+    s += c;
+  }
+  out = new RegExp(s, re.flags.includes('u') ? re.flags : re.flags + 'u');
+  _ucp.set(key, out);
+  return out;
+}
+
 /* ---------------------------------------------------------------- texturize / the_title / the_content */
 const SP = '(?:[\\r\\n\\t ]|\\u00a0|&nbsp;)';
 const OPEN_Q = '&#8222;', CLOSE_Q = '&#8220;', OPEN_SQ = '&#8218;', CLOSE_SQ = '&#8216;', APOS = '&#8217;';
@@ -205,10 +239,10 @@ export function kuponmat_store_kind(store: Term): string {
   if (['finance', 'travel', 'software', 'eshop', 'casino'].includes(manual)) return manual;
   const primary = String(get_term_meta(store.id, '_km_cj_primary_category') || '').toLocaleLowerCase('cs');
   const hay = `${store.name} ${store.slug} ${primary}`.toLocaleLowerCase('cs');
-  if (/\btoys\b/u.test(primary)) return 'eshop';
-  if (/bank|finance|financial|insurance|pojist|pojiste|credit|kredit|loan|pujck|půjč|hypote|mortgage|assistance|kalkulator|generali|\baxa\b|\bdirect\b|klik\.cz/u.test(hay)) return 'finance';
-  if (/travel|hotel|flight|tour|dovolen|booking|lastminute|worldee|nev-dama|cestov|\bcestu\b|\bspa\b|\besky\b|\bsky\b|\btui\b/u.test(hay)) return 'travel';
-  if (/software|\bvpn\b|security|hosting|saas|privacy|gamivo|nordvpn|surfshark|cyberghost|veepn|proton|elementor|hostpapa|paragon|witopia|incogni/u.test(hay)) return 'software';
+  if (U(/\btoys\b/u).test(primary)) return 'eshop';
+  if (U(/bank|finance|financial|insurance|pojist|pojiste|credit|kredit|loan|pujck|půjč|hypote|mortgage|assistance|kalkulator|generali|\baxa\b|\bdirect\b|klik\.cz/u).test(hay)) return 'finance';
+  if (U(/travel|hotel|flight|tour|dovolen|booking|lastminute|worldee|nev-dama|cestov|\bcestu\b|\bspa\b|\besky\b|\bsky\b|\btui\b/u).test(hay)) return 'travel';
+  if (U(/software|\bvpn\b|security|hosting|saas|privacy|gamivo|nordvpn|surfshark|cyberghost|veepn|proton|elementor|hostpapa|paragon|witopia|incogni/u).test(hay)) return 'software';
   return 'eshop';
 }
 export const kuponmat_store_is_service = (s: Term) => ['finance', 'travel', 'software', 'casino'].includes(kuponmat_store_kind(s));
@@ -270,7 +304,7 @@ export function kuponmat_get_coupon_store(postId: number): Term | null {
 /** Raw store term of a coupon (admin-ajax context, no display-name filter). */
 export const coupon_store_raw = (postId: number): Term | null => post_terms(postId, 'coupon-store')[0] ?? null;
 
-/** WP_Query(post_type=coupon, publish, tax_query term) → ids, ORDER BY post_date DESC (ties ID DESC). */
+/** WP_Query(post_type=coupon, publish, tax_query term) → ids, ORDER BY post_date DESC (ties: ID ASC, MySQL filesort). */
 const _storePosts = new Map<number, Post[]>();
 export function termCouponPosts(termId: number): Post[] {
   return memo(_storePosts, termId, () => {
@@ -280,7 +314,8 @@ export function termCouponPosts(termId: number): Post[] {
     if (t) for (const c of d.terms) if (c.parent === termId && c.tax === t.tax) (d.objectsByTerm.get(c.id) || []).forEach((i) => ids.add(i));
     const out: Post[] = [];
     for (const id of ids) { const p = d.postById.get(id); if (p && p.type === 'coupon' && p.status === 'publish') out.push(p); }
-    return out.sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1));
+    // MySQL filesort on post_date keeps ties in join (object_id ASC) order — checked on live offer tables
+    return out.sort((a, b) => (a.date === b.date ? a.id - b.id : a.date < b.date ? 1 : -1));
   });
 }
 export const termCouponIds = (termId: number, limit: number) => termCouponPosts(termId).slice(0, limit).map((p) => p.id);
@@ -347,14 +382,14 @@ export function kuponmat_store_stats(termId: number): StoreStats {
       const title = km_get_the_title(p);
       const hay = hayOf(p);
       if (!kuponmat_discount_is_conditional(hay)) for (const m of hay.matchAll(PCT_RE)) { const v = Number(m[1]); if (v > max && v <= 99) max = v; }
-      for (const m of hay.matchAll(/slev\w*\s+(?:a[žz]\s+)?(\d{2,5})\s*k[čc]|(\d{2,5})\s*k[čc]\s+slev/giu)) {
+      for (const m of hay.matchAll(U(/slev\w*\s+(?:a[žz]\s+)?(\d{2,5})\s*k[čc]|(\d{2,5})\s*k[čc]\s+slev/giu))) {
         for (const g of [m[1], m[2]]) { const v = Number(g || 0); if (v > max_czk && v <= 50000) max_czk = v; }
       }
-      for (const m of title.matchAll(/(?:k[óo]d\w*|kup[óo]n\w*)\s+(?:(?:v\s+hodnot[ěe]|na|ve\s+v[ýy][šs]i|a[žz])\s+)?(\d{2,5})\s*k[čc]|[-–−]\s?(\d{2,5})\s*k[čc]/giu)) {
+      for (const m of title.matchAll(U(/(?:k[óo]d\w*|kup[óo]n\w*)\s+(?:(?:v\s+hodnot[ěe]|na|ve\s+v[ýy][šs]i|a[žz])\s+)?(\d{2,5})\s*k[čc]|[-–−]\s?(\d{2,5})\s*k[čc]/giu))) {
         for (const g of [m[1], m[2]]) { const v = Number(g || 0); if (v > max_czk && v <= 5000) max_czk = v; }
       }
-      if (!free_ship && /(doprav\w*|po[šs]tovn\w*)\s+zdarma/iu.test(hay)) free_ship = true;
-      for (const m of hay.matchAll(/doprav\w*\s+zdarma[^.\d]{0,30}(?:od|nad)\s+(\d[\d\s\u00a0]{1,7}\d)\s*k[čc]/giu)) {
+      if (!free_ship && U(/(doprav\w*|po[šs]tovn\w*)\s+zdarma/iu).test(hay)) free_ship = true;
+      for (const m of hay.matchAll(U(/doprav\w*\s+zdarma[^.\d]{0,30}(?:od|nad)\s+(\d[\d\s\u00a0]{1,7}\d)\s*k[čc]/giu))) {
         const v = Number(m[1].replace(/\D/g, ''));
         if (v >= 99 && v <= 20000 && (free_from === 0 || v < free_from)) free_from = v;
       }
@@ -390,17 +425,17 @@ export function kuponmat_store_facts(termId: number): StoreFacts {
       f.titles.push(t);
       for (const m of hay.matchAll(/nad\s+(\d[\d\s]{1,7})\s*k[čc]/giu)) { const v = Number(m[1].replace(/\s+/g, '')); if (v >= 100 && v <= 100000) f.thresholds.push(v); }
       if (!kuponmat_discount_is_conditional(hay)) for (const m of hay.matchAll(PCT_RE)) { const v = Number(m[1]); if (v > 0 && v <= 99) f.pcts.push(v); }
-      for (const m of hay.matchAll(/slev\w*\s+(?:a[žz]\s+)?(\d{2,5})\s*k[čc]/giu)) { const v = Number(m[1]); if (v >= 10 && v <= 50000) f.czk.push(v); }
-      if (/(doprav\w*|po[šs]tovn\w*)\s+zdarma/iu.test(hay)) f.free_ship = true;
-      if (/d[áa]r\w*\s+(zdarma|k\s)|zdarma\s+d[áa]r/iu.test(hay) || /\bd[áa]rek\b/iu.test(hay)) f.gift = true;
+      for (const m of hay.matchAll(U(/slev\w*\s+(?:a[žz]\s+)?(\d{2,5})\s*k[čc]/giu))) { const v = Number(m[1]); if (v >= 10 && v <= 50000) f.czk.push(v); }
+      if (U(/(doprav\w*|po[šs]tovn\w*)\s+zdarma/iu).test(hay)) f.free_ship = true;
+      if (U(/d[áa]r\w*\s+(zdarma|k\s)|zdarma\s+d[áa]r/iu).test(hay) || U(/\bd[áa]rek\b/iu).test(hay)) f.gift = true;
       if (/v[ěe]rnostn|bonusov[ýy]\s+klub|kredit|cashback|body\s+za/iu.test(hay)) f.loyalty = true;
       if (/newslett|odb[ěe]r\s+novin|registrac/iu.test(hay)) f.newsletter = true;
       if (/studentsk|ISIC/iu.test(hay)) f.student = true;
       if (/spl[áa]tk/iu.test(hay)) f.installments = true;
-      if (/\b(\d\s*\+\s*\d)\b|akční\s+set|balí[čc]ek/iu.test(hay)) f.bundle = true;
+      if (U(/\b(\d\s*\+\s*\d)\b|akční\s+set|balí[čc]ek/iu).test(hay)) f.bundle = true;
       if (/v[ýy]prodej|outlet/iu.test(hay)) f.outlet = true;
-      for (const m of hay.matchAll(/\b(Z[áa]silkovn\w*|Balíkovn\w*|PPL|GLS|DPD|Packet\w*)\b/giu)) { const l = m[1].toLocaleLowerCase('cs'); f.pickup.push(l[0].toUpperCase() + l.slice(1)); }
-      for (const m of t.matchAll(/(?<!^)(?<![.!?]\s)\b([A-ZŽŠČŘĎŤŇÁÉÍÓÚÝ][\wáéíóúýžščřďťňě-]{2,})\b/gu)) f.brands.push(m[1]);
+      for (const m of hay.matchAll(U(/\b(Z[áa]silkovn\w*|Balíkovn\w*|PPL|GLS|DPD|Packet\w*)\b/giu))) { const l = m[1].toLocaleLowerCase('cs'); f.pickup.push(l[0].toUpperCase() + l.slice(1)); }
+      for (const m of t.matchAll(U(/(?<!^)(?<![.!?]\s)\b([A-ZŽŠČŘĎŤŇÁÉÍÓÚÝ][\wáéíóúýžščřďťňě-]{2,})\b/gu))) f.brands.push(m[1]);
     }
     const store = displayTerm(Number(termId));
     const sname = store ? store.name : '';

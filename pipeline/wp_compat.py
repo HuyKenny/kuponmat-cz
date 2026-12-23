@@ -9,6 +9,7 @@ Each function keeps the PHP name and follows the PHP code line by line, so the p
   - couponis-child/functions.php: kuponmat_store_name_key, kuponmat_expiry_parse_date
 Stdlib only.
 """
+import functools
 import html.entities
 import re
 import unicodedata
@@ -140,6 +141,7 @@ def sanitize_title_with_dashes(title, context="display"):
     return title.strip("-")
 
 
+@functools.lru_cache(maxsize=None)
 def sanitize_title(title, fallback_title="", context="save"):
     """sanitize_title(): remove_accents (save) + the 'sanitize_title' filter = sanitize_title_with_dashes."""
     if context == "save":
@@ -225,6 +227,7 @@ def wp_kses_normalize_entities(s):
     return s
 
 
+@functools.lru_cache(maxsize=None)
 def sanitize_term_name(name):
     """sanitize_term_field('name', ..., 'db'): pre_term_name = sanitize_text_field, wp_filter_kses, _wp_specialchars."""
     s = _sanitize_text_fields(name)
@@ -233,6 +236,7 @@ def sanitize_term_name(name):
     return s
 
 
+@functools.lru_cache(maxsize=None)
 def mysql_ci(s):
     """Comparison key approximating utf8mb4_unicode_ci (case + accent insensitive, PAD SPACE)."""
     s = unicodedata.normalize("NFD", s)
@@ -270,6 +274,7 @@ _KEY_MAP = str.maketrans({"ž": "z", "š": "s", "č": "c", "ř": "r", "ů": "u",
                           "ý": "y", "ě": "e", "ó": "o", "ť": "t", "ď": "d", "ň": "n"})
 
 
+@functools.lru_cache(maxsize=None)
 def kuponmat_store_name_key(name):
     n = (name or "").strip().lower().translate(_KEY_MAP)
     n = re.sub(r"\.(cz|com|sk|eu|net|org|shop|store|io|online)\b", "", n)

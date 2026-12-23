@@ -17,6 +17,7 @@
  */
 import { db, type Post, type Term } from '../wp/db';
 import { get_option, sanitize_title } from '../wp/wp';
+import { mainTaxQuery, STORE_PER_PAGE, COUPONS_PER_PAGE } from '../wp/coupons';
 
 const COLL = new Intl.Collator('und', { sensitivity: 'base' });
 
@@ -84,6 +85,7 @@ function pageExists(path: string): boolean {
   return _pagePaths.has(path);
 }
 
+const _pages = new Map<number, number>();
 /** Would WordPress resolve this path to a queried object (i.e. NOT is_404)? */
 export function wpResolves(path: string): boolean {
   if (path === '') return true;
@@ -92,8 +94,15 @@ export function wpResolves(path: string): boolean {
   if (pageExists(path)) return true;
   if (seg.length === 1 && published('post', seg[0])) return true;
   if ((m = path.match(/^page\/\d+$/))) return true;
-  if ((m = path.match(/^shop\/([^/]+)(?:\/page\/\d+)?(?:\/feed)?$/))) return !!termBySlug('coupon-store', m[1]);
-  if ((m = path.match(/^kupony\/([^/]+)(?:\/page\/\d+)?(?:\/feed)?$/))) return !!termBySlug('coupon-category', m[1]);
+  if ((m = path.match(/^(shop|kupony)\/([^/]+)(?:\/page\/(\d+))?(?:\/feed)?$/))) {
+    const t = termBySlug(m[1] === 'shop' ? 'coupon-store' : 'coupon-category', m[2]);
+    if (!t) return false;
+    if (!m[3]) return true;
+    // WP max_num_pages of the archive main query (taxonomy-coupon-store.php 30 per page, categories 10)
+    let n = _pages.get(t.id);
+    if (n === undefined) { n = Math.max(1, Math.ceil(mainTaxQuery(t).length / (m[1] === 'shop' ? STORE_PER_PAGE : COUPONS_PER_PAGE))); _pages.set(t.id, n); }
+    return Number(m[3]) <= n;
+  }
   if ((m = path.match(/^coupon-tag\/([^/]+)(?:\/page\/\d+)?$/))) return !!termBySlug('coupon-tag', m[1]);
   if ((m = path.match(/^letaky\/([^/]+)(?:\/page\/\d+)?$/))) return !!termBySlug('km_letak_obchod', m[1]);
   if ((m = path.match(/^letak\/([^/]+)$/))) return !!published('km_letak', m[1]);
@@ -102,7 +111,8 @@ export function wpResolves(path: string): boolean {
   // Rank Math strip_category_base: /<category-slug>/ and /blog/page/N/
   if (seg.length === 1 && db().terms.some((t) => t.tax === 'category' && t.slug === seg[0])) return true;
   if ((m = path.match(/^([^/]+)\/page\/\d+$/))) return pageExists(m[1]) || db().terms.some((t) => t.tax === 'category' && t.slug === m![1]);
-  if (/^search\/[^/]+$/.test(path) || /(^|\/)feed$/.test(path)) return true;
+  if (/^search\/[^/]+$/.test(path) || path === 'feed' || path === 'comments/feed') return true;
+  if ((m = path.match(/^(.+)\/feed$/)) && !m[1].startsWith('kupon/')) return wpResolves(m[1]);
   return false;
 }
 

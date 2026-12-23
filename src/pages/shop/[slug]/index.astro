@@ -1,0 +1,13 @@
+---
+/** /shop/<slug>/ = taxonomy-coupon-store.php (page 1). */
+import Wp from '../../../layouts/Wp.astro';
+import { storeTerms, renderStore } from '../../../tpl/store';
+import { only } from '../../../wp/only';
+export function getStaticPaths() {
+  if (!only('stores')) return [];
+  return storeTerms().map((t) => ({ params: { slug: t.slug }, props: { id: t.id } }));
+}
+import { db } from '../../../wp/db';
+const { ctx, main } = renderStore(db().termById.get(Astro.props.id)!, 1);
+---
+<Wp ctx={ctx} main={main} />

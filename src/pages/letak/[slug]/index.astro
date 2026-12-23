@@ -1,0 +1,13 @@
+---
+/** single-km_letak.php — /letak/<slug>/ (expired flyers stay as noindex pages, like WP). */
+import Wp from '../../../layouts/Wp.astro';
+import { routableLetaky, renderLetak } from '../../../tpl/letak';
+import { only } from '../../../wp/only';
+import { db } from '../../../wp/db';
+export function getStaticPaths() {
+  if (!only('letaky')) return [];
+  return routableLetaky().map((p) => ({ params: { slug: p.slug }, props: { id: p.id } }));
+}
+const { ctx, main } = renderLetak(db().postById.get(Astro.props.id)!);
+---
+<Wp ctx={ctx} main={main} />

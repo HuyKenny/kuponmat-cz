@@ -1,0 +1,18 @@
+{
+ "_comment": "Sheet store_name -> existing coupon-store slug. Reproduces WP All Import taxonomy mapping rules that are not in the WP export (derived 23. 12. 2026: rows WP re-imported that day whose name would otherwise hit the duplicate-store block). Add an entry when a feed renames a known store.",
+ "British Council": "britishcouncil-com",
+ "CCC.eu CZ": "ccc-eu",
+ "Expondo CZ": "expondo",
+ "FC-Moto CZ": "fc-moto",
+ "Gourmetkava Europe": "gourmetkava-cz",
+ "Huawei CZ": "huawei",
+ "Lidl.cz": "lidl-shop-cz",
+ "Noble Panacea EU": "noblepanacea-com",
+ "OM System CZ": "om-system",
+ "PIXIE CREW": "pixiecrew-cz",
+ "Samsung CZ": "samsung-com",
+ "Sinsay CZ": "sinsay-com",
+ "Tenways  EU": "tenways-com",
+ "Tenways EU": "tenways-com",
+ "Victoria's Secret CZ": "victorias-secret"
+}

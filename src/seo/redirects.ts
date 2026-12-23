@@ -130,15 +130,20 @@ const FIXED: [string, string, number][] = [
   ['/sitemap.xml', '/sitemap_index.xml', 301], // Rank Math
   ['/wp-sitemap.xml', '/sitemap_index.xml', 301], // Rank Math (core sitemap disabled)
   ['/favicon.ico', `${MEDIA}/wp-content/uploads/2026/10/kuponmat-site-icon-40x40.png`, 302], // WP site icon
-  ['/feed/', '/blog/', 301], // RSS feeds do not exist on the static site
+  // /feed/ itself is served as RSS by the blog family (src/pages/feed/index.html.ts), see headersFile()
   ['/comments/feed/', '/', 301],
 ];
 
-/* ---------- letáky agent ---------- */
+/* ---------- other families' rules: src/gen/*-redirects.json (letáky, blog, ...) ---------- */
 function letakyRules(): { from: string; to: string; code: number }[] {
-  const j = readJson(path.resolve(process.cwd(), 'src/gen/letaky-redirects.json'));
-  if (!j) return [];
-  const rows: any[] = Array.isArray(j) ? j : Array.isArray(j.rules) ? j.rules : Object.entries(j).map(([from, to]) => ({ from, to }));
+  const dir = path.resolve(process.cwd(), 'src/gen');
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('-redirects.json')).sort() : [];
+  const rows: any[] = [];
+  for (const f of files) {
+    const j = readJson(path.join(dir, f));
+    if (!j) continue;
+    rows.push(...(Array.isArray(j) ? j : Array.isArray(j.rules) ? j.rules : Object.entries(j).map(([from, to]) => ({ from, to }))));
+  }
   return rows.map((r) => (Array.isArray(r) ? { from: r[0], to: r[1], code: Number(r[2] || 301) } : { from: r.from ?? r.source, to: r.to ?? r.target ?? r.destination, code: Number(r.code ?? r.status ?? 301) }))
     .filter((r) => r.from && r.to);
 }
@@ -265,6 +270,9 @@ export function headersFile(): string {
     '  X-Robots-Tag: noindex, follow',
     '/robots.txt',
     '  Cache-Control: public, max-age=300',
+    '/feed/', // RSS of the blog family, emitted as feed/index.html
+    '  ! Content-Type',
+    '  Content-Type: application/rss+xml; charset=UTF-8',
     '/km-data/*',
     '  X-Robots-Tag: noindex, nofollow',
     '  Cache-Control: public, max-age=600',

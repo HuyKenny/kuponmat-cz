@@ -1,0 +1,15 @@
+---
+/** /shop/<slug>/page/N/ (N ≥ 2) = taxonomy-coupon-store.php, paged (noindex, no canonical). */
+import Wp from '../../../../../layouts/Wp.astro';
+import { storeTerms, storePageCount, renderStore } from '../../../../../tpl/store';
+import { only } from '../../../../../wp/only';
+export function getStaticPaths() {
+  if (!only('stores')) return [];
+  const out: { params: { slug: string; n: string }; props: { id: number; n: number } }[] = [];
+  for (const t of storeTerms()) for (let n = 2; n <= storePageCount(t); n++) out.push({ params: { slug: t.slug, n: String(n) }, props: { id: t.id, n } });
+  return out;
+}
+import { db } from '../../../../../wp/db';
+const { ctx, main } = renderStore(db().termById.get(Astro.props.id)!, Astro.props.n);
+---
+<Wp ctx={ctx} main={main} />

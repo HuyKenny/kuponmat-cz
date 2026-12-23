@@ -1,0 +1,14 @@
+---
+/** Front page "/" (front-page.php, page_on_front). Rest-param route so family-scoped builds can skip it. */
+import Wp from '../layouts/Wp.astro';
+import { only } from '../wp/only';
+import { renderFront } from '../tpl/front';
+import { db } from '../wp/db';
+export function getStaticPaths() {
+  if (!only('hubs') && !only('pages')) return [];
+  return [{ params: { front: undefined } }];
+}
+const p = db().postById.get(Number(db().options.page_on_front))!;
+const { ctx, main } = renderFront(p);
+---
+<Wp ctx={ctx} main={main} />

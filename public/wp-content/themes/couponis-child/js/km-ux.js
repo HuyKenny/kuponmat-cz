@@ -17,6 +17,45 @@
         for (var f = 0; f < forms.length; f++) { initAutocompleteForm(forms[f]); }
     }
 
+    // Static site (Cloudflare Pages): admin-ajax km_store_search → /km-data/stores.json searched in the browser,
+    // same matching as kuponmat_ajax_store_search() (prefix hits first, max 8; compact name/slug fallback).
+    var kmStoresPromise = null;
+    function kmFold(s) {
+        s = String(s);
+        if (s.normalize) { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+        return s.toLowerCase();
+    }
+    function kmStaticStoreSearch(q) {
+        if (!kmStoresPromise) {
+            kmStoresPromise = fetch(ajaxUrl + 'stores.json').then(function (r) { return r.json(); })
+                .catch(function (e) { kmStoresPromise = null; throw e; });
+        }
+        return kmStoresPromise.then(function (d) {
+            var needle = kmFold(q.trim());
+            if (needle.length < 2) { return { items: [] }; }
+            var nc = needle.replace(/[-. ]/g, '');
+            var prefix = [], substr = [], rows = (d && d.s) || [];
+            for (var i = 0; i < rows.length; i++) {
+                var r = rows[i], name = kmFold(r[1]);
+                var pos = name.indexOf(needle);
+                if (pos === -1) {
+                    pos = (name.replace(/[-. ]/g, '') + ' ' + String(r[2]).replace(/-/g, '')).indexOf(nc);
+                }
+                if (pos === -1) { continue; }
+                if (pos === 0) {
+                    prefix.push(r);
+                    if (prefix.length >= 8) { break; }
+                } else if (substr.length < 8) {
+                    substr.push(r);
+                }
+            }
+            var items = prefix.concat(substr).slice(0, 8).map(function (r) {
+                return { name: r[1], url: 'https://kuponmat.cz/shop/' + r[2] + '/', logo: r[4] ? (/^https?:/.test(r[4]) ? r[4] : d.u + r[4]) : '', count: r[3] };
+            });
+            return { items: items };
+        });
+    }
+
     function initAutocompleteForm(form) {
         var input = form.querySelector('input[name="keyword"]');
         var results = form.querySelector('.store-search-results');
@@ -78,8 +117,8 @@
             controller = ('AbortController' in window) ? new AbortController() : null;
             if (spinner) { spinner.style.display = ''; }
             var url = ajaxUrl + '?action=km_store_search&q=' + encodeURIComponent(q);
-            fetch(url, { signal: controller ? controller.signal : undefined })
-                .then(function (r) { return r.json(); })
+            (/\/km-data\/$/.test(ajaxUrl) ? kmStaticStoreSearch(q) : fetch(url, { signal: controller ? controller.signal : undefined })
+                .then(function (r) { return r.json(); }))
                 .then(function (data) {
                     if (input.value.trim() !== q) { return; } // mezitím se psalo dál
                     render((data && data.items) || []);

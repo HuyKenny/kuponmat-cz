@@ -198,12 +198,12 @@ export function kuponmat_category_description(cat: Term): string {
 export const categoryTerms = () => db().terms.filter((t) => t.tax === 'coupon-category');
 /** Number of pages of the main query (WP max_num_pages, at least 1). */
 export function categoryPageCount(cat: Term): number {
-  return cached(`pages:${cat.id}`, () => Math.max(1, Math.ceil(mainTaxQuery(cat).length / COUPONS_PER_PAGE)));
+  return cached(`pages:${cat.id}`, () => Math.max(1, cached(`main:${cat.id}`, () => paginate(mainTaxQuery(cat), COUPONS_PER_PAGE)).filter((x) => x.length).length));
 }
 
 export function renderCategory(cat: Term, page = 1): { ctx: PageCtx; main: string; after: string } {
   const base = get_term_link(cat);
-  const pages = paginate(mainTaxQuery(cat), COUPONS_PER_PAGE);
+  const pages = cached(`main:${cat.id}`, () => paginate(mainTaxQuery(cat), COUPONS_PER_PAGE));
   const total = pages.length && pages[0].length ? pages.length : 0;
   const posts = pages[page - 1] ?? [];
   const reqUri = page > 1 ? `/kupony/${cat.slug}/page/${page}/` : `/kupony/${cat.slug}/`;

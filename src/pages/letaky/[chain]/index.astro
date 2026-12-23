@@ -1,0 +1,13 @@
+---
+/** taxonomy-km_letak_obchod.php — /letaky/<chain>/ */
+import Wp from '../../../layouts/Wp.astro';
+import { routableLetakyObchody, renderLetakyObchod } from '../../../tpl/letak';
+import { only } from '../../../wp/only';
+import { db } from '../../../wp/db';
+export function getStaticPaths() {
+  if (!only('letaky')) return [];
+  return routableLetakyObchody().filter((x) => x.paged === 1).map((x) => ({ params: { chain: x.term.slug }, props: { id: x.term.id } }));
+}
+const { ctx, main } = renderLetakyObchod(db().termById.get(Astro.props.id)!, 1);
+---
+<Wp ctx={ctx} main={main} />

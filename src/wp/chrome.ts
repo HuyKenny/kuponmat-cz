@@ -91,7 +91,11 @@ export function renderHead(c: PageCtx): string {
   ];
   if (s.rss) H.push(`<link rel="alternate" type="application/rss+xml" title="${esc_attr(s.rss.title)}" href="${esc_url(s.rss.href)}" />`);
   if (s.ogImage) H.push(`<meta property="og:image" content="${esc_url(s.ogImage)}">`);
-  for (const [lang, href] of s.hreflang ?? []) H.push(`<link rel="alternate" hreflang="${lang}" href="${esc_url(href)}" />`);
+  // includes/hreflang-sk.php prints sister-site URLs as https&#58;// (colon entity); own URLs stay plain
+  for (const [lang, href] of s.hreflang ?? []) {
+    const u = esc_url(href);
+    H.push(`<link rel="alternate" hreflang="${lang}" href="${u.startsWith(SITE) ? u : u.replace(/^https:\/\//, 'https&#58;//')}" />`);
+  }
   H.push(_styles.trim());
   H.push(`<link rel="stylesheet" id="couponis-parent-css" href="${PARENT}/style.css?ver=${ASSET_VER}" media="print" data-km-late="1">`);
   H.push(`<link rel="stylesheet" id="bootstrap-css" href="${PARENT}/css/bootstrap.min.css?ver=${ASSET_VER}" media="print" data-km-late="1">`);
@@ -139,7 +143,8 @@ function navItemsHtml(menu: string, currentUrl: string, pageCtx: PageCtx): strin
     if (isCur) {
       cls.push('current-menu-item');
       if (i.object === 'page') cls.push('page_item', `page-item-${i.object_id}`, 'current_page_item');
-    } else if (i.url === `${SITE}/blog/` && pageCtx.pageMeta.type === 'blog') {
+    } else if (i.url === `${SITE}/blog/` && !(pageCtx.isFront || /(^|\s)(page|page-template)(\s|$)/.test(pageCtx.bodyClass))) {
+      // WP: page_for_posts menu item gets current_page_parent on every non-page query (stores, categories, posts, 404…)
       cls.push('current_page_parent');
     }
     cls.push(`menu-item-${i.ID}`);
@@ -325,8 +330,12 @@ window.kmLoadAnalytics=analytics;
 if(/o-\\d/.test(location.hash))css();
 ['pointerdown','keydown','touchstart','scroll'].forEach(function(e){addEventListener(e,go,{once:true,passive:true});});
 addEventListener('load',function(){setTimeout(go,4000);});})();</script>
+${KM_OUT_LOADER}
 ${c.footerExtra ?? ''}`;
 }
+
+/** SEO family: loads js/km-out.js only for ?cout/?sout/?dout/?csout/?store/?s= requests and on the 404 page (server handlers replaced client-side). */
+const KM_OUT_LOADER = `<script id="km-out-loader">(function(){var b=document.body;if(/[?&](c|s|d|cs)out=|[?&]store=|[?&]s=/.test(location.search)||(b&&/(^|\\s)error404(\\s|$)/.test(b.className))){var s=document.createElement('script');s.src='${THEME}/js/km-out.js?ver=${ASSET_VER}';document.head.appendChild(s);}})();</script>`;
 
 export function renderDocument(c: PageCtx, main: string): string {
   return `<!DOCTYPE html>

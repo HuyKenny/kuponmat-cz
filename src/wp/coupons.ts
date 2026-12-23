@@ -62,7 +62,7 @@ function cmpMain(a: Post, b: Post): number {
 export function mainTaxQuery(term: Term): Post[] {
   const nowGmt = Number(current_time('timestamp', true));
   const list = couponsInTerm(term, term.tax !== 'coupon-store').filter((p) => {
-    if (!p.cdata) return false; // INNER JOIN couponis_coupon_data
+    if (!p.cdata || Object.values(p.cdata).every((v) => v == null)) return false; // INNER JOIN couponis_coupon_data
     const e = expireOf(p);
     return !(e > 0 && e < NO_EXPIRY && e < nowGmt);
   });

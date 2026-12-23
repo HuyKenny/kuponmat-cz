@@ -14,7 +14,7 @@ import { graph, websiteNode } from '../wp/seo';
 import {
   displayTerm, km_fin_is_store, km_fin_warn_html, km_get_the_title, km_kasina_is_store, km_kasina_warn_html, kuponmat_cs_date, kuponmat_cs_month_low,
   kuponmat_cs_month_nom, kuponmat_get_store_logo_simple, kuponmat_store_brand_alias, kuponmat_store_display_name, kuponmat_store_is_service,
-  kuponmat_store_kind, kuponmat_store_mod_phrase, kuponmat_store_stats, localDate, post_terms, the_content,
+  kuponmat_store_kind, kuponmat_store_mod_phrase, kuponmat_store_stats, localDate, post_terms, the_content, U,
 } from './store-helpers';
 import {
   getPageCoupons, kuponmat_v2_coupon_group, kuponmat_v2_coupon_group_labels, kuponmat_v2_sort_by_discount, renderCouponListItem, setLoopContext,
@@ -147,7 +147,7 @@ function kuponmat_seo_desc_drop_stale(text: string): string {
   for (const part of parts) {
     let stale = false;
     if (month !== 11 && /black\s*friday|černý\s+pátek|cyber\s*monday/iu.test(part)) stale = true;
-    for (const m of part.matchAll(/\bdo\s+(\d{1,2})\.\s*(\d{1,2})\.(?!\s*\d)/gu)) {
+    for (const m of part.matchAll(U(/\bdo\s+(\d{1,2})\.\s*(\d{1,2})\.(?!\s*\d)/gu))) {
       const dm = Number(m[2]);
       if ((dm < month && month - dm <= 3) || (dm === month && Number(m[1]) < day)) stale = true;
     }
@@ -180,9 +180,9 @@ export function kuponmat_store_meta_description(term: Term): string {
     const g = kuponmat_seo_store_description(term);
     if (g !== '') return kuponmat_seo_trim_desc(g);
   }
+  // PHP swaps the raw store name for the display name here, but get_queried_object() already carries the display
+  // name (get_term filter), so on live the swap is a no-op — keep the stored text as it is.
   const display = kuponmat_store_display_name(term);
-  const raw = html_entity_decode(term.name);
-  if (display !== '' && display !== raw) description = description.split(raw).join(display).split(term.name).join(display);
   description = kuponmat_seo_desc_drop_stale(description);
   if (kuponmat_seo_desc_needs_lead(description) && kuponmat_store_kind(term) !== 'casino') {
     const lead = kuponmat_seo_store_lead(term, display);

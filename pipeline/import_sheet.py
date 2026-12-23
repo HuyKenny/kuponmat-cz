@@ -3,8 +3,7 @@
 
 Replaces the WordPress import cycle of kuponmat.cz (REST kuponmat/v1/run-imports):
   1. WP All Import Pro jobs 1-6 (pmxi_imports) with the Couponis Import add-on and the theme hooks
-     (pre_insert_term duplicate-store block, created_coupon-store bucket, set_object_terms finance category,
-     wp_insert_post_data / meta mojibake fix, update_*_metadata affiliate locks, pmxi_saved_post mixit guard
+     (pre_insert_term duplicate-store block, created_coupon-store bucket, wp_insert_post_data / meta mojibake fix, update_*_metadata affiliate locks, pmxi_saved_post mixit guard
      and _km_disc_rank),
   2. kuponmat_sync_coupon_expiry (feed dates, feed-missing expiry with safety limits, km_feed_live_ids),
   3. kuponmat_seasonal_expiry, 4. kuponmat_store_hygiene (duplicate store merge), then term counts.
@@ -54,6 +53,9 @@ EXCLUDED_STORES = ("fondee", "superdry", "susenemasopelant", "exasoft", "bergam"
 REMOVED_ON_REQUEST = {"mixit-cz": "svetplodu-cz"}
 FIN_CAT_SLUG = "pujcky-a-finance"
 TRACKERS = re.compile(r"(jdoqocy|dpbolvw|kqzyfj|tkqlhce|anrdoezrs|affiliateport|ehub\.cz|dognet|affial|tradedoubler|awin|ecomailapp|sendhub)")
+# inline (phrasing) markup stays inside the paragraph block; anything else (seen: <link>) -> freeform block
+PHRASING = {"a", "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "del", "dfn", "em", "i", "ins", "kbd", "mark", "q", "s",
+            "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var"}
 SUPP = re.compile("[\U00010000-\U0010FFFF]+")
 
 
@@ -72,7 +74,8 @@ def block_content(desc):
     newlines -> <br>; a description containing markup becomes one classic (freeform) block."""
     if desc == "":
         return ""
-    if re.search(r"<[A-Za-z!/]", desc):
+    tags = {t.lower() for t in re.findall(r"</?([A-Za-z][A-Za-z0-9]*)", desc)}
+    if re.search(r"<!", desc) or tags - PHRASING:
         return "<!-- wp:freeform -->\n" + desc + "\n<!-- /wp:freeform -->"
     parts = [p for p in re.split(r"\r?\n[ \t]*\r?\n", desc) if p.strip(" \t\r\n") != ""]
     return "\n\n".join("<!-- wp:paragraph -->\n<p>" + re.sub(r"\r?\n", "<br>", p) + "</p>\n<!-- /wp:paragraph -->" for p in parts)
@@ -203,6 +206,7 @@ class Data:
         self.reindex()
 
     def reindex(self):
+        self._idx = {}
         self.tt2term = {t["tt"]: t for t in self.terms.values()}
         self.pmxi = {}
         self.by_ext = defaultdict(list)
@@ -218,6 +222,18 @@ class Data:
 
     def tax_terms(self, tax):
         return [t for t in self.terms.values() if t["tax"] == tax]
+
+    def idx(self, tax):
+        """slug / collation-name / store-name-key lookups per taxonomy; rebuilt after term changes."""
+        if self._idx.get(tax) is None:
+            by_slug, by_ci, by_key = defaultdict(list), defaultdict(list), defaultdict(list)
+            for t in sorted(self.tax_terms(tax), key=lambda x: x["id"]):
+                by_slug[t["slug"]].append(t)
+                by_ci[mysql_ci(t["name"])].append(t)
+            for t in sorted(self.tax_terms(tax), key=lambda x: (mysql_ci(x["name"]), x["id"])):
+                by_key[kuponmat_store_name_key(t["name"])].append(t)
+            self._idx[tax] = {"slug": by_slug, "ci": by_ci, "key": by_key}
+        return self._idx[tax]
 
     def post_terms(self, p, tax):
         return [self.tt2term[x] for x in p["tt"] if x in self.tt2term and self.tt2term[x]["tax"] == tax]
@@ -253,45 +269,53 @@ class Importer:
         self.bootstrap = data.state is None
         self.noaff = ["cedok.cz"] + list(self.d.options.get("km_aff_noaff") or [])
         self.store_live = None                # kuponmat_store_live_counts() static cache
+        self.sim = False                      # bootstrap comparison mode: no side effects
+        self.dated = []                       # posts saved by WPAI in processing order (post_date/modified = save time)
+        af = Path(__file__).resolve().parent / "store_aliases.json"
+        self.aliases = {k: v for k, v in json.loads(af.read_text(encoding="utf-8")).items() if not k.startswith("_")} if af.exists() else {}
 
     # --- terms -------------------------------------------------------------------------------------------------
     def term_exists(self, name, tax):
         name = name.strip()
         if name == "":
             return None
-        slug = sanitize_title(name)
-        hits = sorted((t["id"] for t in self.d.tax_terms(tax) if t["slug"] == slug))
+        ix = self.d.idx(tax)
+        hits = ix["slug"].get(sanitize_title(name))
         if hits:
-            return self.d.terms[hits[0]]
-        key = mysql_ci(sanitize_term_name(name))
-        hits = sorted((t["id"] for t in self.d.tax_terms(tax) if mysql_ci(t["name"]) == key))
-        return self.d.terms[hits[0]] if hits else None
+            return hits[0]
+        hits = ix["ci"].get(mysql_ci(sanitize_term_name(name)))
+        return hits[0] if hits else None
 
     def resolve_term(self, tax, name, ctx):
         """WP All Import: is_exists_term(name) || is_exists_term(htmlspecialchars(name)) || wp_insert_term(name).
         A WP_Error (theme's duplicate-store block) means the coupon gets NO term of that taxonomy."""
         if name == "":
             return None
+        if tax == "coupon-store" and name in self.aliases:   # WPAI taxonomy mapping rules (store_aliases.json)
+            t = self.d.term_by_slug(tax, self.aliases[name])
+            if t:
+                return t
         t = self.term_exists(name, tax) or self.term_exists(htmlspecialchars(name), tax)
         if t:
             return t
         if tax == "coupon-store":   # kuponmat_block_duplicate_store_term (pre_insert_term)
             key = kuponmat_store_name_key(name)
             if key != "":
-                for s in sorted(self.d.tax_terms(tax), key=lambda x: (mysql_ci(x["name"]), x["id"])):
-                    if kuponmat_store_name_key(s["name"]) != key:
-                        continue
+                for s in self.d.idx(tax)["key"].get(key, [])[:1]:
                     if s["name"].lower() == name.lower():
                         break
-                    self.events["store_blocked"].append("%s: '%s' -> exists as '%s' (term %d)" % (ctx, name, s["name"], s["id"]))
+                    if not self.sim:
+                        self.events["store_blocked"].append("%s: '%s' -> exists as '%s' (term %d)" % (ctx, name, s["name"], s["id"]))
                     return None
         sname = sanitize_term_name(name)
         if sname == "":
             return None
         slug = sanitize_title(sname)
-        for t in self.d.tax_terms(tax):   # wp_insert_term name_match -> WP_Error term_exists
-            if mysql_ci(t["name"]) == mysql_ci(sname) and t["name"].lower() == sname.lower():
+        for t in self.d.idx(tax)["ci"].get(mysql_ci(sname), []):   # wp_insert_term name_match -> WP_Error term_exists
+            if t["name"].lower() == sname.lower():
                 return None
+        if self.sim:   # bootstrap comparison: a term would be created -> differs from any existing term
+            return {"id": -1, "tt": -1, "tax": tax, "name": sname, "slug": "", "meta": {}}
         slug = wp_unique_term_slug(slug, tax, lambda s, tx: self.d.term_by_slug(tx, s) is not None,
                                    lambda s: bool(self.d.term_slugs.get(s)))
         tid = self.d.next_term_id
@@ -303,6 +327,7 @@ class Importer:
         self.d.terms[tid] = t
         self.d.tt2term[tid] = t
         self.d.term_slugs[slug].add(tid)
+        self.d._idx[tax] = None
         self.d.touched_terms.add(tid)
         self.events["term_created"].append("%s %d '%s' /%s/ (%s)" % (tax, tid, sname, slug, ctx))
         return t
@@ -356,20 +381,18 @@ class Importer:
         p["title"], p["content"], p["status"] = f["title"], f["content"], f["status"]
         # taxonomies (update = replace)
         store = self.resolve_term("coupon-store", rec.get("store_name", ""), ctx)
+        # WPAI writes term_relationships itself: no set_object_terms action, so the finance-category hook
+        # (includes/finance.php) does not run on imports (verified: eHUB coupons of finance stores have no category)
         self.d.set_post_terms(p, "coupon-store", [store] if store else [])
-        self.fin_sync(p)
         if has_cat:
             cat = self.resolve_term("coupon-category", rec.get("category", ""), ctx)
             self.d.set_post_terms(p, "coupon-category", [cat] if cat else [])
-            self.fin_sync(p)
-        # Couponis Import add-on (fields: type={ctype}, exclusive={exclusive}, expire not mapped, coupon_code,
-        # coupon_url, coupon_affiliate, store_url={coupon_affiliate})
+        # Couponis Import add-on (fields: type={ctype}, coupon_code, coupon_url, coupon_affiliate,
+        # store_url={coupon_affiliate}; expire and exclusive are NOT mapped: a Sheet exclusive=1 stays 0 in WP)
         ctype = rec.get("ctype", "")
         if ctype != "":
             self.save_coupon_meta(p, "ctype", ctype)
             self.save_coupon_meta(p, "expire", NO_EXPIRY)   # template expire is empty -> 99999999999 (sync fixes it)
-            if rec.get("exclusive", "") not in ("", "0"):
-                self.save_coupon_meta(p, "exclusive", rec["exclusive"])
             if ctype in ("1", "3"):
                 p["meta"]["coupon_code"] = km_fix_mojibake(rec.get("coupon_code", ""))
             elif ctype == "2":
@@ -385,14 +408,14 @@ class Importer:
                     p["meta"]["coupon_affiliate"] = km_fix_mojibake(aff)
             if rec.get("coupon_url", "") != "":
                 p["meta"]["coupon_url"] = km_fix_mojibake(rec["coupon_url"])
-            if store and aff != "":
+            if store and aff != "" and not self.sim:
                 # couponis_process_store: store_url; update_term_metadata lock while the store has _km_clean_url
                 if not (kuponmat_affiliate_network_is_tracking(aff) and store["meta"].get("_km_clean_url")):
                     if store["meta"].get("store_url") != aff:
                         store["meta"]["store_url"] = aff
                         self.d.touched_terms.add(store["id"])
                         self.fields_changed["term.store_url"] += 1
-        else:
+        elif not self.sim:
             self.events["no_ctype"].append(ctx)
         # pmxi_saved_post: km_removed_store_import_guard (prio 5)
         if re.search(r"\bmixit\b", p["title"], re.I):
@@ -410,19 +433,13 @@ class Importer:
     def differs_from_post(self, job, has_cat, rec, p):
         """Bootstrap only: would re-importing this record change what WP has now? (simulated on a copy)"""
         q = json.loads(json.dumps(p))
-        saved = (self.d.next_term_id, dict(self.d.terms), set(self.d.touched_terms))
-        ev = {k: list(v) for k, v in self.events.items()}
-        store_meta = {t["id"]: dict(t["meta"]) for t in self.d.terms.values() if t["tax"] == "coupon-store"}
-        alive = self.apply_record(job, has_cat, rec, q, "bootstrap")
-        # undo side effects of the simulation
-        self.d.next_term_id, self.d.terms, self.d.touched_terms = saved[0], saved[1], saved[2]
-        self.d.tt2term = {t["tt"]: t for t in self.d.terms.values()}
-        self.d.term_slugs = defaultdict(set)
-        for t in self.d.terms.values():
-            self.d.term_slugs[t["slug"]].add(t["id"])
-            if t["id"] in store_meta:
-                t["meta"] = store_meta[t["id"]]
-        self.events = defaultdict(list, ev)
+        touched = set(self.d.touched_terms)
+        self.sim = True
+        try:
+            alive = self.apply_record(job, has_cat, rec, q, "bootstrap")
+        finally:
+            self.sim = False
+            self.d.touched_terms = touched
         if not alive:
             return ["deleted"]
         out = [k for k in ("title", "content", "status", "tt") if q[k] != p[k]]
@@ -437,6 +454,17 @@ class Importer:
     def run_job(self, job, name, has_cat, header, rows):
         st = self.stats["job%d" % job]
         hdr = [h.strip() for h in header]
+        # the same external_id twice in a tab: WPAI saves both, the later row wins (and would flip the post every
+        # cycle); only the last occurrence is imported here, with the same end state
+        ie = hdr.index("external_id")
+        last = {}
+        for n, raw in enumerate(rows):
+            last[clean_cell(raw[ie]) if ie < len(raw) else ""] = n
+        dup = [r for n, r in enumerate(rows) if (clean_cell(r[ie]) if ie < len(r) else "") and last[clean_cell(r[ie])] != n]
+        if dup:
+            st["duplicate_rows"] += len(dup)
+            self.events["duplicate_ids"].append("job%d: %s (last row wins)" % (job, ", ".join(sorted({clean_cell(r[ie]) for r in dup}))))
+        rows = [r for n, r in enumerate(rows) if last.get(clean_cell(r[ie]) if ie < len(r) else "") == n or not (ie < len(r) and clean_cell(r[ie]))]
         for raw in rows:
             st["rows"] += 1
             rec = {h: clean_cell(raw[i] if i < len(raw) else "") for i, h in enumerate(hdr)}
@@ -457,10 +485,13 @@ class Importer:
                 if self.bootstrap and key not in self.hashes:
                     diff = self.differs_from_post(job, has_cat, rec, p)
                     lu = rec.get("last_updated", "")
-                    if not diff or (job == 6 and not (lu and lu >= p["modified"][:10])):
+                    # job 6 rows rarely change: a row whose last_updated is not after the post's last save was already
+                    # imported by WP; any difference comes from WP-side edits (sweeps, editors) that WP keeps until the
+                    # row changes again (same-day Sheet edits after the export are the blind spot: see report)
+                    if not diff or (job == 6 and not (lu and lu > p["modified"][:10])):
                         self.hashes[key] = h
                         if diff:
-                            self.events["bootstrap_kept"].append("%s post %d differs in %s (last_updated '%s' < modified %s): kept WP state"
+                            self.events["bootstrap_kept"].append("%s post %d differs in %s (last_updated '%s' <= modified %s): kept WP state"
                                                                  % (ctx, p["id"], ",".join(diff), lu, p["modified"]))
                         st["unchanged"] += 1
                         continue
@@ -476,21 +507,20 @@ class Importer:
                     self.delete_post(p, ctx)
                     st["deleted_guard"] += 1
                     continue
+                # WP All Import re-saves the post: post_date ("now" in the templates) and post_modified move
+                self.dated.append(p)
+                self.d.touched_posts.add(p["id"])
                 if json.dumps(p, sort_keys=True) != before:
                     for k in ("title", "content", "status", "tt", "cdata"):
                         if p.get(k) != old.get(k):
                             self.fields_changed[k] += 1
-                    for k in set(p["meta"]) | set(old["meta"]):
+                    for k in sorted(set(p["meta"]) | set(old["meta"])):
                         if p["meta"].get(k) != old["meta"].get(k):
                             self.fields_changed["meta." + k] += 1
-                    if any(p.get(k) != old.get(k) for k in ("title", "content", "status", "tt")) or \
-                            any(p["meta"].get(k) != old["meta"].get(k) for k in ("coupon_code", "coupon_url", "coupon_affiliate")):
-                        p["modified"] = p["modified_gmt"] = self.now_str
-                    self.d.touched_posts.add(p["id"])
                     st["updated"] += 1
                     self.events["updated"].append("%s post %d" % (ctx, p["id"]))
                 else:
-                    st["updated_nochange"] += 1
+                    st["updated_same_data"] += 1
                 continue
             # create
             f = self.wpai_fields(job, rec)
@@ -514,6 +544,7 @@ class Importer:
             self.d.pmxi[(job, eid)] = pid
             self.d.by_ext[eid].append(pid)
             self.d.touched_posts.add(pid)
+            self.dated.append(p)
             st["created"] += 1
             self.events["created"].append("%s post %d '%s' /kupon/%s/" % (ctx, pid, p["title"], p["slug"]))
 
@@ -619,7 +650,7 @@ class Importer:
         res["expirovano"] = len(pids)
         if pids:
             self.events["feed_missing_expired"].append("job%d: %s" % (job, ",".join(map(str, pids))))
-        return res, live
+        return res, {str(k): v for k, v in sorted(live.items())}   # JSON object keys, as in the seeded option
 
     def sync_expiry(self, feeds):
         out = Counter()
@@ -795,6 +826,14 @@ class Importer:
                 continue
             header, rows = feeds[job]
             self.run_job(job, name, has_cat, header, rows)
+        # one second per saved record, in processing order, ending at the run time (WP saved ~1-2 records/s;
+        # only the order matters: it is the date tie-break of the coupon lists)
+        n = len(self.dated)
+        for k, p in enumerate(self.dated):
+            if p["id"] not in self.d.posts:
+                continue
+            ts = datetime.fromtimestamp(self.now - (n - 1 - k), timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+            p["date"] = p["date_gmt"] = p["modified"] = p["modified_gmt"] = ts
         # posts touched by the import keep their disc rank current (save_post / meta hooks)
         missing_map, live_map = self.sync_expiry(feeds)
         self.seasonal_expiry()
@@ -937,7 +976,7 @@ def main(argv=None):
     print("  changes: %s" % " ".join("%s=%s" % kv for kv in changes.items()))
     if imp.fields_changed:
         print("  fields: %s" % " ".join("%s=%d" % kv for kv in sorted(imp.fields_changed.items())))
-    for kind in ("created", "deleted", "guard_skip", "blacklisted", "term_created", "term_deleted", "store_merged", "store_blocked",
+    for kind in ("duplicate_ids", "created", "deleted", "guard_skip", "blacklisted", "term_created", "term_deleted", "store_merged", "store_blocked",
                  "store_review", "feed_missing_expired", "no_ctype", "bootstrap_update", "bootstrap_kept", "updated", "seasonal"):
         ev = imp.events.get(kind)
         if not ev:

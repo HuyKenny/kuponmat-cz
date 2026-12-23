@@ -1,0 +1,7 @@
+---
+/** 404.php — dist/404.html (Cloudflare Pages serves it with status 404). */
+import Wp from '../layouts/Wp.astro';
+import { render404 } from '../tpl/search';
+const { ctx, main } = render404();
+---
+<Wp ctx={ctx} main={main} />

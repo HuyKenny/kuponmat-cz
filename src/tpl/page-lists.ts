@@ -9,7 +9,7 @@ import { SITE, esc_html, esc_url, get_term, get_term_link, get_term_meta, number
 import { kuponmat_cs_plural, kuponmat_v2_breadcrumbs } from '../wp/theme';
 import { setLoopContext } from './coupon-item';
 import { kuponmat_coupon_is_expired, kuponmat_discount_is_conditional, kuponmat_store_display_name, post_terms } from './store-helpers';
-import { kuponmat_cs_month_nom, kuponmat_v2_newest_stores, kuponmat_v2_render_coupon_rows, storeCard } from './hub-common';
+import { collate, kuponmat_cs_month_nom, kuponmat_v2_newest_stores, kuponmat_v2_render_coupon_rows, storeCard } from './hub-common';
 import { pageCtx } from './hub-page';
 import { rmPostDescription, rmPostTitle } from './rankmath';
 
@@ -18,7 +18,7 @@ const NBSP = '\u00a0';
 /* ---------- /kategorie/ ---------- */
 export function renderCategories(p: Post): { ctx: PageCtx; main: string } {
   const cats = db().terms.filter((t) => t.tax === 'coupon-category' && t.parent === 0 && t.count > 0)
-    .sort((a, b) => a.name.localeCompare(b.name, 'cs') || a.id - b.id);
+    .sort((a, b) => collate(a.name, b.name) || a.id - b.id);
   let h = `<main>
     <div class="km-container">
 

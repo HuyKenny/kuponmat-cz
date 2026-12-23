@@ -310,22 +310,58 @@ export function wp_get_attachment_image_src(id: number, size: string | [number, 
   const [w, h] = reg ? constrain(fw, fh, reg[0], reg[1]) : [fw, fh];
   return [uploadUrl(file), w, h, false];
 }
-function srcset(a: Attachment, src: string, w: number, h: number): string {
-  const meta = a.meta._wp_attachment_metadata as any;
-  if (!meta?.sizes || !meta.width) return '';
-  const file = a.meta._wp_attached_file as string;
+/* srcset exactly like WP core (wp_calculate_image_srcset); size order = registration order (export lost PHP key order). */
+const SIZE_ORDER = ['medium', 'large', 'thumbnail', 'medium_large', '1536x1536', '2048x2048', 'kuponmat-store-logo', 'kuponmat-store-thumb',
+  'post-thumbnail', 'couponis-featured-slider', 'couponis-list', 'couponis-grid', 'couponis-widget', 'couponis-logo'];
+/** wp_constrain_dimensions() */
+function wp_constrain_dimensions(w: number, h: number, mw = 0, mh = 0): [number, number] {
+  if (!mw && !mh) return [w, h];
+  let wr = 1, hr = 1, dw = false, dh = false;
+  if (mw > 0 && w > 0 && w > mw) { wr = mw / w; dw = true; }
+  if (mh > 0 && h > 0 && h > mh) { hr = mh / h; dh = true; }
+  const small = Math.min(wr, hr), large = Math.max(wr, hr);
+  let ratio = (Math.trunc(w * large) > mw && mw) || (Math.trunc(h * large) > mh && mh) ? small : large;
+  if (!dw && !dh) ratio = 1;
+  let nw = Math.max(1, Math.round(w * ratio)), nh = Math.max(1, Math.round(h * ratio));
+  if (dw && nw === mw - 1) nw = mw;
+  if (dh && nh === mh - 1) nh = mh;
+  return [nw, nh];
+}
+/** wp_image_matches_ratio() */
+function wp_image_matches_ratio(w1: number, h1: number, w2: number, h2: number): boolean {
+  const [c, e] = w1 > w2 ? [wp_constrain_dimensions(w1, h1, w2), [w2, h2]] : [wp_constrain_dimensions(w2, h2, w1), [w1, h1]];
+  return Math.abs(c[0] - e[0]) <= 1 && Math.abs(c[1] - e[1]) <= 1;
+}
+/** wp_calculate_image_srcset() for attachment id rendered at src/w/h; '' when WP would print no srcset. */
+export function km_calculate_image_srcset(id: number, src: string, w: number, h: number): string {
+  const a = get_attachment(id);
+  const meta = a?.meta._wp_attachment_metadata as any;
+  if (!a || !meta?.sizes || !meta.width || !w) return '';
+  const file = String(meta.file || a.meta._wp_attached_file || '');
   const dir = file.includes('/') ? file.slice(0, file.lastIndexOf('/') + 1) : '';
-  const cands: [string, number, number][] = Object.values(meta.sizes as Record<string, any>).map((s) => [dir + s.file, s.width, s.height]);
-  cands.push([file, meta.width, meta.height]);
-  const out = new Map<number, string>();
-  for (const [f, cw, ch] of cands) {
-    if (cw > 2048 && uploadUrl(f) !== src) continue;
-    const [ew, eh] = constrain(w, h, cw, 0)[0] === cw ? [cw, Math.round(h * cw / w)] : [cw, ch];
-    const matches = Math.abs(ew - cw) <= 1 && Math.abs(eh - ch) <= 1;
-    if (!matches) continue;
-    if (!out.has(cw)) out.set(cw, `${uploadUrl(f)} ${cw}w`);
+  const names = Object.keys(meta.sizes).sort((x, y) => {
+    const ix = SIZE_ORDER.indexOf(x), iy = SIZE_ORDER.indexOf(y);
+    return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy);
+  });
+  const imgs: { file: string; width: number; height: number }[] = names.map((n) => meta.sizes[n]);
+  if (meta.sizes.thumbnail?.['mime-type'] !== 'image/gif') imgs.push({ file: file.slice(file.lastIndexOf('/') + 1), width: meta.width, height: meta.height });
+  const srcPath = src.replace(/^https?:\/\/[^/]+\/wp-content\/uploads\//, '');
+  let matched = false;
+  const order: number[] = [];
+  const byW = new Map<number, string>();
+  for (const im of imgs) {
+    if (!im || !im.file) continue;
+    let isSrc = false;
+    if (!matched && srcPath.includes(dir + im.file)) { matched = true; isSrc = true; }
+    if (im.width > 2048 && !isSrc) continue;
+    if (!wp_image_matches_ratio(w, h, im.width, im.height)) continue;
+    const url = `${uploadUrl(dir + im.file)} ${im.width}w`;
+    if (!byW.has(im.width)) { if (isSrc) order.unshift(im.width); else order.push(im.width); }
+    else if (isSrc) { order.splice(order.indexOf(im.width), 1); order.unshift(im.width); }
+    byW.set(im.width, url);
   }
-  return out.size > 1 ? [...out.values()].join(', ') : '';
+  if (!matched || order.length < 2) return '';
+  return order.map((k) => byW.get(k)).join(', ');
 }
 /** wp_get_attachment_image (no lazy attr: WP adds loading=lazy by context; pass explicitly via attrs). */
 export function wp_get_attachment_image(id: number, size: string = 'thumbnail', _icon = false, attrs: Record<string, string> = {}): string {
@@ -338,7 +374,7 @@ export function wp_get_attachment_image(id: number, size: string = 'thumbnail', 
     src: url, class: `attachment-${sizeClass} size-${sizeClass}`, alt: String(a.meta._wp_attachment_image_alt ?? '').trim(), decoding: 'async', ...attrs,
   };
   if (!('srcset' in attrs)) {
-    const ss = srcset(a, url, w, h);
+    const ss = km_calculate_image_srcset(id, url, w, h);
     if (ss) { at.srcset = ss; if (!('sizes' in attrs)) at.sizes = `(max-width: ${w}px) 100vw, ${w}px`; }
   }
   let html = `<img width="${w}" height="${h}"`;

@@ -13,7 +13,8 @@ export function rmReplace(tpl: string, vars: Record<string, string> = {}): strin
   const now = time();
   const base: Record<string, string> = {
     sep: SEP(), sitename: 'KupónMat', sitedesc: String(get_option('blogdescription', '')),
-    currentmonth: date_i18n('F', now), currentyear: date_i18n('Y', now), currentday: date_i18n('j', now), currentdate: date_i18n('j. F Y', now),
+    currentmonth: ((m) => m.charAt(0).toUpperCase() + m.slice(1))(date_i18n('F', now)), // WP cs_CZ $wp_locale month names are capitalised ("Prosinec")
+    currentyear: date_i18n('Y', now), currentday: date_i18n('j', now), currentdate: date_i18n('j. F Y', now),
     ...vars,
   };
   return tpl.replace(/%([a-z_]+)%/g, (m, k) => (k in base ? base[k] : m)).replace(/\s+/g, ' ').trim();

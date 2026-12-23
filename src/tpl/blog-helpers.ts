@@ -37,10 +37,10 @@ export function categoryLink(t: Term): string {
 }
 
 let _posts: Post[] | null = null;
-/** Published posts, newest first (WP orderby date DESC; equal dates keep ID DESC like MySQL on wp_posts). */
+/** Published posts, newest first (WP orderby post_date DESC). MySQL leaves equal dates unordered; live mostly shows them by ID ASC. */
 export function publishedPosts(): Post[] {
   return (_posts ??= (db().postsByType.get('post') || []).filter((p) => p.status === 'publish')
-    .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : b.id - a.id)));
+    .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : a.id - b.id)));
 }
 export function postsInCategory(catId: number): Post[] {
   const ids = new Set(db().objectsByTerm.get(catId) || []);

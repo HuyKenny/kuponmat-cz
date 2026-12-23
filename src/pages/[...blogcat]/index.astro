@@ -1,0 +1,17 @@
+---
+/** archive.php for post categories: /blog/, /tipy-a-triky/ (Rank Math strips the category base) + /page/N/. */
+import Wp from '../../layouts/Wp.astro';
+import { routableCategoryPages, renderCategory } from '../../tpl/blog';
+import { categoryLink } from '../../tpl/blog-helpers';
+import { only } from '../../wp/only';
+import { db } from '../../wp/db';
+export function getStaticPaths() {
+  if (!only('blog')) return [];
+  return routableCategoryPages().map(({ term, paged }) => {
+    const path = new URL(categoryLink(term)).pathname.replace(/^\/|\/$/g, '');
+    return { params: { blogcat: paged > 1 ? `${path}/page/${paged}` : path }, props: { id: term.id, paged } };
+  });
+}
+const { ctx, main } = renderCategory(db().termById.get(Astro.props.id)!, Astro.props.paged);
+---
+<Wp ctx={ctx} main={main} />

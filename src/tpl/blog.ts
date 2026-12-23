@@ -229,7 +229,7 @@ export function renderCategory(t: Term, paged = 1): Rendered {
       jsonld: collectionPageGraph(url, title),
     },
     bodyClass: `archive${paged > 1 ? ' paged' : ''} category category-${t.slug} category-${t.id}${paged > 1 ? ` paged-${paged} category-paged-${paged}` : ''} ${THEME_CLASSES}`,
-    pageMeta: { type: 'other', slug: '' }, url,
+    pageMeta: { type: 'blog', slug: '' }, url,
   };
   return { ctx, main };
 }

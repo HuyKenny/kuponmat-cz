@@ -6,6 +6,19 @@ import { kuponmat_v2_breadcrumbs } from '../wp/theme';
 import { adminPerson, graph, isoGmt, orgNode, websiteNode } from '../wp/seo';
 import { readingTime, rendered, rmPostDescription, rmPostRobots, rmPostTitle } from './rankmath';
 
+/**
+ * %excerpt% for pages without excerpt / rank_math_description: live Rank Math stops at the first line break of
+ * the raw content (kontakty → first paragraph only; terms/privacy start with `[[platne-od:…]]` → "]").
+ */
+function legalDescription(p: Post): string {
+  if (String(p.meta.rank_math_description ?? '').trim() || p.excerpt?.trim()) return rmPostDescription(p);
+  const first = String(p.content || '').replace(/<!--.*?-->/gs, '').split('\n')[0];
+  return rmPostDescription({ ...p, content: first });
+}
+
+/** kuponmat_seo_low_value_page_ids(): privacy policy + terms → `follow, noindex` (kuponmat_seo_filter_robots). */
+export const LOW_VALUE_PAGE_IDS = [8214, 8210];
+
 export function renderLegal(p: Post): { ctx: PageCtx; main: string } {
   const title = p.title;
   let content = rendered(p.id)?.html ?? '';
@@ -40,7 +53,7 @@ export function renderLegal(p: Post): { ctx: PageCtx; main: string } {
 `;
   const url = get_permalink(p);
   const t = rmPostTitle(p);
-  const d = rmPostDescription(p);
+  const d = legalDescription(p);
   const pub = isoGmt(p.date_gmt), mod = isoGmt(p.modified_gmt);
   const ld = graph([
     orgNode(), websiteNode(),
@@ -49,8 +62,9 @@ export function renderLegal(p: Post): { ctx: PageCtx; main: string } {
     { '@type': 'Article', headline: t, datePublished: pub, dateModified: mod, author: { '@id': `${SITE}/author/admin/`, name: 'admin' }, publisher: { '@id': `${SITE}/#organization` },
       ...(d ? { description: d } : {}), name: t, '@id': `${url}#richSnippet`, isPartOf: { '@id': `${url}#webpage` }, inLanguage: 'cs', mainEntityOfPage: { '@id': `${url}#webpage` } },
   ]);
+  const robots = LOW_VALUE_PAGE_IDS.includes(p.id) ? 'follow, noindex' : rmPostRobots(p);
   const ctx: PageCtx = {
-    seo: { title: t, description: d, robots: rmPostRobots(p), canonical: rmPostRobots(p).includes('noindex') ? null : url, ogUrl: url, ogType: 'article', ogUpdated: mod,
+    seo: { title: t, description: d, robots, canonical: robots.includes('noindex') ? null : url, ogUrl: url, ogType: 'article', ogUpdated: mod,
       og: [], twitter: readingTime(content), jsonld: ld },
     bodyClass: `wp-singular page-template page-template-page-tpl_legal page-template-page-tpl_legal-php page page-id-${p.id} wp-theme-couponis wp-child-theme-couponis-child`,
     pageMeta: { type: 'page', slug: '' }, url,
