@@ -165,6 +165,9 @@ def dumps(row):
     return json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+LETAKY_ID_BASE = 5_000_000  # post/term ids from here up are allocated by the leaflet sync
+
+
 class Data:
     def __init__(self, ddir):
         self.dir = Path(ddir)
@@ -186,10 +189,12 @@ class Data:
             if f.name != "posts-coupon.jsonl":
                 for line in open(f, encoding="utf-8"):
                     m = re.search(r'"id":(\d+)', line)
-                    if m:
+                    if m and int(m.group(1)) < LETAKY_ID_BASE:
                         mx = max(mx, int(m.group(1)))
         self.next_post_id = mx + 1
-        self.next_term_id = max(max(t["id"] for t in self.terms.values()), max(t["tt"] for t in self.terms.values())) + 1
+        # ids >= LETAKY_ID_BASE belong to the leaflet sync (scripts/kuponmat/letaky, separate writer) - never collide
+        low = [t for t in self.terms.values() if t["id"] < LETAKY_ID_BASE]
+        self.next_term_id = max(max(t["id"] for t in low), max(t["tt"] for t in low)) + 1
         self.attachment_ids = set()
         af = self.dir / "posts-attachment.jsonl"
         if af.exists():
