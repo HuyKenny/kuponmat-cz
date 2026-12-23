@@ -6,7 +6,8 @@ import { db, type Term, type Post, type Attachment } from './db';
 
 export const SITE = 'https://kuponmat.cz';
 export const MEDIA = process.env.KM_MEDIA_BASE || 'https://media.kuponmat.cz';
-export const TZ = 'Europe/Prague';
+/** WP site timezone: timezone_string '' + gmt_offset 0 = UTC (PHP default tz is UTC too). Code that wants Prague time passes it explicitly, as the PHP does. */
+export const TZ = 'UTC';
 
 /* ---------- escaping / formatting ---------- */
 const ENTITY_RE = /&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]{1,31});/gi;
@@ -221,7 +222,8 @@ function categoryPath(t: Term): string {
   const chain: string[] = [];
   let cur: Term | null = t;
   while (cur) { chain.unshift(cur.slug); cur = cur.parent ? get_term(cur.parent) : null; }
-  return `${base.replace(/^\/|\/$/g, '')}/${chain.join('/')}`;
+  void base; // Rank Math strip_category_base is on: /<parent>/<slug>/ (old /category/… URLs 301 via _redirects)
+  return chain.join('/');
 }
 
 /** Terms attached to a post (by taxonomy). */

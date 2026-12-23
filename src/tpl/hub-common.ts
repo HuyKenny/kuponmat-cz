@@ -342,8 +342,8 @@ export function kuponmat_v2_recently_expired_ids(termId: number, limit = 6): num
     const e = parseFloat(String(p.cdata.expire ?? '')) || 0;
     if (e > now - 14 * DAY && e <= now) rows.push(p);
   }
-  // ORDER BY cd.expire+0 DESC LIMIT 60 (ties: InnoDB order ~ term_relationships object_id ASC)
-  rows.sort((a, b) => (parseFloat(String(b.cdata!.expire)) - parseFloat(String(a.cdata!.expire))) || a.id - b.id);
+  // ORDER BY cd.expire+0 DESC LIMIT 60 (ties come out ID DESC on the live server, checked against the snapshot)
+  rows.sort((a, b) => (parseFloat(String(b.cdata!.expire)) - parseFloat(String(a.cdata!.expire))) || b.id - a.id);
   const ids: number[] = []; const seen = new Set<string>();
   for (const p of rows.slice(0, 60)) {
     const t = p.title.trim().toLocaleLowerCase('cs');

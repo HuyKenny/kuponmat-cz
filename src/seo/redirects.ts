@@ -22,6 +22,7 @@ import path from 'node:path';
 import { db } from '../wp/db';
 import { get_option, MEDIA } from '../wp/wp';
 import { sitemapFiles } from './sitemaps';
+import { kuponShards, kmHash, K_SHARDS } from './kmdata';
 import { resolvePath, finalTarget, wpResolves, LEGACY_PAGE_MAP, LEGACY_STORES, GONE_STORES_MAP, REMOVED_ON_REQUEST, LEGACY_CATEGORY_SLUGS } from './resolve';
 
 const MAX_STATIC = Number(process.env.KM_MAX_STATIC || 1900);
@@ -109,6 +110,7 @@ export const DYNAMIC: [string, string, number][] = [
   ['/coupon/*', '/slevove-kupony/', 301],
   ['/kupon/page/*', '/slevove-kupony/', 301],
   ['/kasina/*', '/kupony/kasina/', 301],
+  ['/category/*', '/:splat', 301], // Rank Math strip_category_base: /category/x/ → /x/
   ['/shop/:slug/feed/', '/shop/:slug/', 301],
   ['/kupony/:slug/feed/', '/kupony/:slug/', 301],
   ['/search/:q/', '/hledani/?keyword=:q', 302],
@@ -241,6 +243,21 @@ function writeGen(b: RedirectBuild) {
     const csv = ['source_url,target_url,status_code,preserve_query_string,subpath_matching'];
     for (const r of b.overflow) csv.push(`kuponmat.cz${r.from},${/^https?:/.test(r.to) ? r.to : 'https://kuponmat.cz' + r.to},${r.code},true,false`);
     fs.writeFileSync(path.join(GEN_DIR, 'bulk-redirects-overflow.csv'), csv.join('\n') + '\n');
+    // Proposal only: every published /kupon/<slug>/ (live 301 → store) not already in _redirects, newest first,
+    // capped at 9,000 rows (Free Bulk Redirects: 10,000 URL redirects per account). Without it these URLs are
+    // 404 + client-side redirect by km-out.js (users fine, crawlers see 404).
+    const have = new Set(b.staticRules.map((r) => r.from));
+    const kcsv = ['source_url,target_url,status_code,preserve_query_string,subpath_matching'];
+    const shards = kuponShards();
+    const pub = (db().postsByType.get('coupon') || []).filter((x) => x.status === 'publish')
+      .sort((x, y) => String(y.modified_gmt).localeCompare(String(x.modified_gmt)) || x.id - y.id);
+    for (const x of pub) {
+      const from = `/kupon/${x.slug}/`;
+      const st = shards[kmHash(x.slug) % K_SHARDS][x.slug];
+      if (!st || have.has(from) || kcsv.length > 9000) continue;
+      kcsv.push(`kuponmat.cz${from},https://kuponmat.cz/shop/${st}/,301,true,false`);
+    }
+    fs.writeFileSync(path.join(GEN_DIR, 'bulk-redirects-kupon.csv'), kcsv.join('\n') + '\n');
     fs.writeFileSync(path.join(GEN_DIR, 'redirects-report.json'), JSON.stringify({ stats: b.stats, mismatches: b.mismatches }, null, 1));
   } catch { /* report only */ }
 }

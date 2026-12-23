@@ -134,7 +134,8 @@ export function renderBest(p: Post): { ctx: PageCtx; main: string } {
 /* ---------- /doprava-zdarma/ ---------- */
 export interface ShipRow { term_id: number; from: number | null; cond: boolean; title: string; post: number }
 let _ship: ShipRow[] | null = null;
-/** kuponmat_v2_free_shipping_rows(). Row order without ORDER BY = InnoDB scan of the matching rows (assumed ID ASC). */
+/** kuponmat_v2_free_shipping_rows(). Row order without ORDER BY = InnoDB primary-key scan (ID ASC; matched the snapshot
+ * better than post_date order). Live caches the result 12 h (transient), so ties can differ from a fresh export. */
 export function kuponmat_v2_free_shipping_rows(): ShipRow[] {
   if (_ship) return _ship;
   const rows = (db().postsByType.get('coupon') || []).filter((p) => p.status === 'publish' && /oprava zdarma|oštovné zdarma|opravné zdarma/i.test(p.title))

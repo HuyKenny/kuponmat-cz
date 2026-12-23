@@ -61,7 +61,7 @@ export function km_bf_status_html(): string {
     return `<li><strong>${name}</strong> — ${esc_html(s.note)} (<a href="${esc_url(href)}" rel="${rel}" target="_blank">oficiální stránka</a>)</li>`;
   };
   const ann = BF_STATUS.shops.filter((s) => s.state === 'announced'), page = BF_STATUS.shops.filter((s) => s.state === 'page');
-  const checked = Date.UTC(2026, 10, 15) / 1000 - 3600; // strtotime('2026-11-15') in the site timezone (CET)
+  const checked = Date.UTC(2026, 10, 15) / 1000; // strtotime('2026-11-15') in the site timezone (UTC)
   let h = `<h2>Co obchody ke Black Friday ${BF_STATUS.year} zatím oznámily</h2>`
     + `<p>Zkontrolovali jsme oficiální weby velkých obchodů (naposledy ${esc_html(date_i18n('j. n. Y', checked))}). Uvádíme jen to, co obchod sám zveřejnil — žádné slevy ani termíny si nedomýšlíme.</p>`;
   if (ann.length) h += '<h3>Už mají oficiální stránku nebo termín</h3><ul>' + ann.map(row).join('') + '</ul>';

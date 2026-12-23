@@ -24,7 +24,7 @@ Plan: `~/.claude/plans/jsi-senior-web-desgner-mutable-crystal.md`.
 - Port PHP logic faithfully (same conditions, same order, same strings). Keep PHP function names in TS (snake_case) so the port can be diffed.
 - Media URLs: `https://media.kuponmat.cz/wp-content/uploads/...` (R2 mirror). Theme assets stay at `https://kuponmat.cz/wp-content/themes/...` (served from `public/`).
 - No server: anything that was admin-ajax / REST / `?cout=` redirects must become static JSON in `public/km-data/` + small client JS.
-- Time: `time()` comes from `KM_NOW_TS` (build time); all dates in Europe/Prague.
+- Time: `time()` comes from `KM_NOW_TS` (build time). WP site timezone is UTC (date_i18n/current_time/strtotime = UTC); only code that explicitly uses Europe/Prague in PHP does so in TS.
 - Shared files (`src/wp/*`, `src/layouts/*`, `src/tpl/pages.ts`): only additive changes; put family-specific helpers in your own `src/tpl/<family>-*.ts`.
 - Never put credentials or personal data into this repo (public).
 
