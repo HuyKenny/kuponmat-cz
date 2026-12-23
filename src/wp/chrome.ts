@@ -51,8 +51,9 @@ function rankMathBlock(s: Seo): string {
   if (s.description) L.push(`<meta name="description" content="${esc_attr(s.description)}"/>`);
   L.push(`<meta name="robots" content="${s.robots ?? ROBOTS_INDEX}"/>`);
   if (s.canonical) L.push(`<link rel="canonical" href="${esc_url(s.canonical)}" />`);
-  if (s.prev) L.push(`<link rel="prev" href="${esc_url(s.prev)}" />`);
-  if (s.next) L.push(`<link rel="next" href="${esc_url(s.next)}" />`);
+  // Rank Math prints paginated rel links as <link href="…" rel="prev"> (href first, no self-closing slash)
+  if (s.prev) L.push(`<link href="${esc_url(s.prev)}" rel="prev">`);
+  if (s.next) L.push(`<link href="${esc_url(s.next)}" rel="next">`);
   L.push('<meta property="og:locale" content="cs_CZ" />');
   L.push(`<meta property="og:type" content="${s.ogType ?? 'website'}" />`);
   L.push(`<meta property="og:title" content="${esc_attr(s.title)}" />`);

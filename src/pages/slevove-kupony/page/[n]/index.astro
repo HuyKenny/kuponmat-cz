@@ -1,0 +1,15 @@
+---
+/** /slevove-kupony/page/N/ = page-tpl_coupons.php paged (noindex). */
+import Wp from '../../../../layouts/Wp.astro';
+import { only } from '../../../../wp/only';
+import { hubPageCount, renderCoupons } from '../../../../tpl/page-coupons';
+import { get_page_by_path } from '../../../../wp/wp';
+export function getStaticPaths() {
+  if (!only('hubs') && !only('pages')) return [];
+  const out: { params: { n: string }; props: { n: number } }[] = [];
+  for (let n = 2; n <= hubPageCount(); n++) out.push({ params: { n: String(n) }, props: { n } });
+  return out;
+}
+const { ctx, main } = renderCoupons(get_page_by_path('slevove-kupony')!, Astro.props.n);
+---
+<Wp ctx={ctx} main={main} />

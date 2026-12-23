@@ -1,0 +1,13 @@
+---
+/** /kupony/<slug>/ = taxonomy-coupon-category.php, page 1. */
+import Wp from '../../../layouts/Wp.astro';
+import { only } from '../../../wp/only';
+import { categoryTerms, renderCategory } from '../../../tpl/category';
+import { get_term } from '../../../wp/wp';
+export function getStaticPaths() {
+  if (!only('hubs')) return [];
+  return categoryTerms().map((t) => ({ params: { slug: t.slug }, props: { id: t.id } }));
+}
+const { ctx, main } = renderCategory(get_term(Astro.props.id)!, 1);
+---
+<Wp ctx={ctx} main={main} />

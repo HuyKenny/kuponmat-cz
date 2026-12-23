@@ -1,0 +1,15 @@
+---
+/** /kupony/<slug>/page/N/ = taxonomy-coupon-category.php, paged (noindex). */
+import Wp from '../../../../../layouts/Wp.astro';
+import { only } from '../../../../../wp/only';
+import { categoryPageCount, categoryTerms, renderCategory } from '../../../../../tpl/category';
+import { get_term } from '../../../../../wp/wp';
+export function getStaticPaths() {
+  if (!only('hubs')) return [];
+  const out: { params: { slug: string; n: string }; props: { id: number; n: number } }[] = [];
+  for (const t of categoryTerms()) for (let n = 2; n <= categoryPageCount(t); n++) out.push({ params: { slug: t.slug, n: String(n) }, props: { id: t.id, n } });
+  return out;
+}
+const { ctx, main } = renderCategory(get_term(Astro.props.id)!, Astro.props.n);
+---
+<Wp ctx={ctx} main={main} />

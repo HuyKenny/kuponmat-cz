@@ -1,0 +1,1203 @@
+{
+"/": {
+"pl": "https://rabatmat.pl/",
+"sk": "https://kuponmat.sk/"
+},
+"/black-friday/": {
+"pl": "https://rabatmat.pl/black-friday/",
+"sk": "https://kuponmat.sk/black-friday/"
+},
+"/kupony/auto-moto/": {
+"sk": "https://kuponmat.sk/kupony/auto-moto/"
+},
+"/kupony/cbd-a-prirodni-relaxace/": {
+"sk": "https://kuponmat.sk/kupony/cbd-a-prirodna-relaxacia/"
+},
+"/kupony/cestovani-a-ubytovani/": {
+"sk": "https://kuponmat.sk/kupony/cestovanie-a-ubytovanie/"
+},
+"/kupony/chovatelske-potreby/": {
+"sk": "https://kuponmat.sk/kupony/chovatelske-potreby/"
+},
+"/kupony/detska-moda/": {
+"sk": "https://kuponmat.sk/kupony/detska-moda/"
+},
+"/kupony/detske-zbozi-a-hracky/": {
+"sk": "https://kuponmat.sk/kupony/detsky-tovar-a-hracky/"
+},
+"/kupony/dilna-naradi-a-stavebniny/": {
+"sk": "https://kuponmat.sk/kupony/dielna-naradie-a-stavebniny/"
+},
+"/kupony/doplnky-hodinky-a-sperky/": {
+"sk": "https://kuponmat.sk/kupony/doplnky-hodinky-a-sperky/"
+},
+"/kupony/dum-a-zahrada/": {
+"sk": "https://kuponmat.sk/kupony/dom-a-zahrada/"
+},
+"/kupony/elektronika-a-spotrebice/": {
+"sk": "https://kuponmat.sk/kupony/elektronika-a-spotrebice/"
+},
+"/kupony/eroticke-zbozi/": {
+"sk": "https://kuponmat.sk/kupony/eroticky-tovar/"
+},
+"/kupony/kancelar-a-papirnictvi/": {
+"sk": "https://kuponmat.sk/kupony/kancelaria-a-papiernictvo/"
+},
+"/kupony/knihy-filmy-a-hry/": {
+"sk": "https://kuponmat.sk/kupony/knihy-filmy-a-hry/"
+},
+"/kupony/kosmetika-zdravi-vyziva/": {
+"sk": "https://kuponmat.sk/kupony/kozmetika-zdravie-vyziva/"
+},
+"/kupony/kvetiny-a-darky/": {
+"sk": "https://kuponmat.sk/kupony/kvety-a-darceky/"
+},
+"/kupony/lekarna-a-zdravi/": {
+"sk": "https://kuponmat.sk/kupony/lekaren-a-zdravie/"
+},
+"/kupony/matrace-a-spanek/": {
+"sk": "https://kuponmat.sk/kupony/matrace-a-spanok/"
+},
+"/kupony/moda-a-doplnky/": {
+"sk": "https://kuponmat.sk/kupony/moda-a-doplnky/"
+},
+"/kupony/nabytek-a-bydleni/": {
+"sk": "https://kuponmat.sk/kupony/nabytok-a-byvanie/"
+},
+"/kupony/nakupni-galerie/": {
+"sk": "https://kuponmat.sk/kupony/nakupne-galerie/"
+},
+"/kupony/obuv/": {
+"sk": "https://kuponmat.sk/kupony/obuv/"
+},
+"/kupony/ostatni/": {
+"sk": "https://kuponmat.sk/kupony/ostatne/"
+},
+"/kupony/outdoor-a-camping/": {
+"sk": "https://kuponmat.sk/kupony/outdoor-a-kemping/"
+},
+"/kupony/panska-a-damska-moda/": {
+"sk": "https://kuponmat.sk/kupony/panska-a-damska-moda/"
+},
+"/kupony/potraviny-a-napoje/": {
+"sk": "https://kuponmat.sk/kupony/potraviny-a-napoje/"
+},
+"/kupony/pracovni-odevy-a-vybaveni/": {
+"sk": "https://kuponmat.sk/kupony/pracovne-odevy-a-vybavenie/"
+},
+"/kupony/sluzby/": {
+"sk": "https://kuponmat.sk/kupony/sluzby/"
+},
+"/kupony/spodni-pradlo/": {
+"sk": "https://kuponmat.sk/kupony/spodna-bielizen/"
+},
+"/kupony/sport-a-vybaveni/": {
+"sk": "https://kuponmat.sk/kupony/sport-a-vybavenie/"
+},
+"/kupony/telefony-tablety-a-foto/": {
+"sk": "https://kuponmat.sk/kupony/telefony-tablety-a-foto/"
+},
+"/kupony/vina-kava-a-delikatesy/": {
+"sk": "https://kuponmat.sk/kupony/vina-kava-a-delikatesy/"
+},
+"/kupony/zdrava-vyziva-a-superpotraviny/": {
+"sk": "https://kuponmat.sk/kupony/zdrava-vyziva-a-superpotraviny/"
+},
+"/kupony/zvireci-krmivo/": {
+"sk": "https://kuponmat.sk/kupony/krmivo-pre-zvierata/"
+},
+"/letaky/bauhaus/": {
+"sk": "https://kuponmat.sk/letaky/bauhaus/"
+},
+"/letaky/billa/": {
+"sk": "https://kuponmat.sk/letaky/billa/"
+},
+"/letaky/coop/": {
+"sk": "https://kuponmat.sk/letaky/coop/"
+},
+"/letaky/kaufland/": {
+"sk": "https://kuponmat.sk/letaky/kaufland/"
+},
+"/letaky/lidl/": {
+"sk": "https://kuponmat.sk/letaky/lidl/"
+},
+"/letaky/tesco/": {
+"sk": "https://kuponmat.sk/letaky/tesco/"
+},
+"/letaky/teta/": {
+"sk": "https://kuponmat.sk/letaky/teta/"
+},
+"/shop/11teamsports-cz/": {
+"sk": "https://kuponmat.sk/obchod/11teamsports/"
+},
+"/shop/2sport-cz/": {
+"sk": "https://kuponmat.sk/obchod/2sport/"
+},
+"/shop/4home-cz/": {
+"sk": "https://kuponmat.sk/obchod/4home/"
+},
+"/shop/4kids-cz/": {
+"sk": "https://kuponmat.sk/obchod/4kids/"
+},
+"/shop/8a-cz/": {
+"sk": "https://kuponmat.sk/obchod/8a/"
+},
+"/shop/aboutyou-cz/": {
+"sk": "https://kuponmat.sk/obchod/about-you/"
+},
+"/shop/actimaris-cz/": {
+"sk": "https://kuponmat.sk/obchod/actimaris/"
+},
+"/shop/adidas-cz/": {
+"sk": "https://kuponmat.sk/obchod/adidas/"
+},
+"/shop/adrop-cz/": {
+"sk": "https://kuponmat.sk/obchod/adrop/"
+},
+"/shop/ahifi-cz/": {
+"sk": "https://kuponmat.sk/obchod/ahifi/"
+},
+"/shop/ahprofi-cz/": {
+"sk": "https://kuponmat.sk/obchod/ahprofi/"
+},
+"/shop/airpaz/": {
+"pl": "https://rabatmat.pl/sklep/airpaz/"
+},
+"/shop/albatrosmedia-cz/": {
+"sk": "https://kuponmat.sk/obchod/albatros-media/"
+},
+"/shop/albi-cz/": {
+"sk": "https://kuponmat.sk/obchod/albi/"
+},
+"/shop/aliexpress-com/": {
+"pl": "https://rabatmat.pl/sklep/aliexpress/",
+"sk": "https://kuponmat.sk/obchod/aliexpress/"
+},
+"/shop/allegro-cz/": {
+"pl": "https://rabatmat.pl/sklep/allegro/",
+"sk": "https://kuponmat.sk/obchod/allegro/"
+},
+"/shop/alza-cz/": {
+"sk": "https://kuponmat.sk/obchod/alza/"
+},
+"/shop/ampul-eu/": {
+"pl": "https://rabatmat.pl/sklep/ampul/",
+"sk": "https://kuponmat.sk/obchod/ampul/"
+},
+"/shop/answear-cz/": {
+"pl": "https://rabatmat.pl/sklep/answear/",
+"sk": "https://kuponmat.sk/obchod/answear/"
+},
+"/shop/apollostore-cz/": {
+"pl": "https://rabatmat.pl/sklep/apollostore/"
+},
+"/shop/aqua-angels-cz/": {
+"sk": "https://kuponmat.sk/obchod/aquaangels/"
+},
+"/shop/ariete-cz/": {
+"sk": "https://kuponmat.sk/obchod/ariete/"
+},
+"/shop/astoreo-cz/": {
+"sk": "https://kuponmat.sk/obchod/astoreo/"
+},
+"/shop/astratex-cz/": {
+"sk": "https://kuponmat.sk/obchod/astratex/"
+},
+"/shop/aukro-cz/": {
+"sk": "https://kuponmat.sk/obchod/aukro/"
+},
+"/shop/autodoc-cz/": {
+"sk": "https://kuponmat.sk/obchod/autodoc/"
+},
+"/shop/axa-assistance-cz/": {
+"sk": "https://kuponmat.sk/obchod/axa-assistance/"
+},
+"/shop/babymall-cz/": {
+"sk": "https://kuponmat.sk/obchod/babymall/"
+},
+"/shop/bagalio-cz/": {
+"sk": "https://kuponmat.sk/obchod/bagalio/"
+},
+"/shop/baktoma-cz/": {
+"sk": "https://kuponmat.sk/obchod/baktoma/"
+},
+"/shop/balabim-cz/": {
+"sk": "https://kuponmat.sk/obchod/balabim/"
+},
+"/shop/banggood-com/": {
+"pl": "https://rabatmat.pl/sklep/banggood/"
+},
+"/shop/barberservis-cz/": {
+"sk": "https://kuponmat.sk/obchod/barberservis/"
+},
+"/shop/battery-import-cz/": {
+"sk": "https://kuponmat.sk/obchod/battery-import/"
+},
+"/shop/baumax-cz/": {
+"sk": "https://kuponmat.sk/obchod/baumax/"
+},
+"/shop/bergam-cz/": {
+"pl": "https://rabatmat.pl/sklep/bergam/",
+"sk": "https://kuponmat.sk/obchod/bergam/"
+},
+"/shop/bezdoteku-cz/": {
+"sk": "https://kuponmat.sk/obchod/bezdoteku/"
+},
+"/shop/bezednamiska-cz/": {
+"sk": "https://kuponmat.sk/obchod/bezednamiska/"
+},
+"/shop/bezvasport-cz/": {
+"sk": "https://kuponmat.sk/obchod/bezvasport/"
+},
+"/shop/bezvavlasy-cz/": {
+"sk": "https://kuponmat.sk/obchod/bezvavlasy/"
+},
+"/shop/biano-cz/": {
+"sk": "https://kuponmat.sk/obchod/biano/"
+},
+"/shop/blancheporte-cz/": {
+"sk": "https://kuponmat.sk/obchod/blancheporte/"
+},
+"/shop/boardstar-cz/": {
+"sk": "https://kuponmat.sk/obchod/boardstar/"
+},
+"/shop/bolt-eu/": {
+"sk": "https://kuponmat.sk/obchod/bolt/"
+},
+"/shop/bonami-cz/": {
+"pl": "https://rabatmat.pl/sklep/bonami/",
+"sk": "https://kuponmat.sk/obchod/bonami/"
+},
+"/shop/bonprix-cz/": {
+"sk": "https://kuponmat.sk/obchod/bonprix/"
+},
+"/shop/booking-com/": {
+"pl": "https://rabatmat.pl/sklep/booking-com/",
+"sk": "https://kuponmat.sk/obchod/booking/"
+},
+"/shop/brainmarket-cz/": {
+"pl": "https://rabatmat.pl/sklep/brainmarket/",
+"sk": "https://kuponmat.sk/obchod/brain-market/"
+},
+"/shop/brasty-cz/": {
+"pl": "https://rabatmat.pl/sklep/brasty/",
+"sk": "https://kuponmat.sk/obchod/brasty/"
+},
+"/shop/bruderland-cz/": {
+"pl": "https://rabatmat.pl/sklep/bruderland/",
+"sk": "https://kuponmat.sk/obchod/bruderland/"
+},
+"/shop/bubulakovo-cz/": {
+"sk": "https://kuponmat.sk/obchod/bubulakovo/"
+},
+"/shop/budchlap-cz/": {
+"sk": "https://kuponmat.sk/obchod/budchlap/"
+},
+"/shop/bushman-cz/": {
+"sk": "https://kuponmat.sk/obchod/bushman/"
+},
+"/shop/butlers-cz/": {
+"sk": "https://kuponmat.sk/obchod/butlers/"
+},
+"/shop/byrokko-world/": {
+"pl": "https://rabatmat.pl/sklep/byrokko-world/",
+"sk": "https://kuponmat.sk/obchod/byrokko-world/"
+},
+"/shop/canatura-com/": {
+"sk": "https://kuponmat.sk/obchod/canatura/"
+},
+"/shop/cannapio-cz/": {
+"sk": "https://kuponmat.sk/obchod/cannapio/"
+},
+"/shop/carneo-cz/": {
+"sk": "https://kuponmat.sk/obchod/carneo/"
+},
+"/shop/carnomed-cz/": {
+"sk": "https://kuponmat.sk/obchod/carnomed/"
+},
+"/shop/carvertical-com/": {
+"pl": "https://rabatmat.pl/sklep/carvertical/",
+"sk": "https://kuponmat.sk/obchod/carvertical/"
+},
+"/shop/ccc-eu/": {
+"sk": "https://kuponmat.sk/obchod/ccc/"
+},
+"/shop/cewe-cz/": {
+"sk": "https://kuponmat.sk/obchod/cewe/"
+},
+"/shop/clovecina-cz/": {
+"sk": "https://kuponmat.sk/obchod/clovecina/"
+},
+"/shop/colorland-com/": {
+"sk": "https://kuponmat.sk/obchod/colorland/"
+},
+"/shop/cool-ceny-cz/": {
+"sk": "https://kuponmat.sk/obchod/cool-ceny/"
+},
+"/shop/cosibella-cz/": {
+"sk": "https://kuponmat.sk/obchod/cosibella/"
+},
+"/shop/cubenest-cz/": {
+"sk": "https://kuponmat.sk/obchod/cubenest/"
+},
+"/shop/cybercart/": {
+"sk": "https://kuponmat.sk/obchod/cybercart/"
+},
+"/shop/d-sport-cz/": {
+"sk": "https://kuponmat.sk/obchod/d-sport/"
+},
+"/shop/datart-cz/": {
+"sk": "https://kuponmat.sk/obchod/datart/"
+},
+"/shop/decathlon-cz/": {
+"sk": "https://kuponmat.sk/obchod/decathlon/"
+},
+"/shop/decoled-cz/": {
+"sk": "https://kuponmat.sk/obchod/decoled/"
+},
+"/shop/decoronline-cz/": {
+"sk": "https://kuponmat.sk/obchod/decoronline/"
+},
+"/shop/dedoles-cz/": {
+"pl": "https://rabatmat.pl/sklep/dedoles/",
+"sk": "https://kuponmat.sk/obchod/dedoles/"
+},
+"/shop/dedra-cz/": {
+"pl": "https://rabatmat.pl/sklep/dedra-cz/",
+"sk": "https://kuponmat.sk/obchod/dedra/"
+},
+"/shop/deeplove-cz/": {
+"pl": "https://rabatmat.pl/sklep/deeplove/",
+"sk": "https://kuponmat.sk/obchod/deeplove/"
+},
+"/shop/degiro/": {
+"sk": "https://kuponmat.sk/obchod/degiro/"
+},
+"/shop/deichmann-com/": {
+"sk": "https://kuponmat.sk/obchod/deichmann/"
+},
+"/shop/dek-cz/": {
+"sk": "https://kuponmat.sk/obchod/dek/"
+},
+"/shop/dekortextil-cz/": {
+"sk": "https://kuponmat.sk/obchod/dekortextil/"
+},
+"/shop/dermacol-cz/": {
+"pl": "https://rabatmat.pl/sklep/dermacol/",
+"sk": "https://kuponmat.sk/obchod/dermacol/"
+},
+"/shop/diablochairs-cz/": {
+"pl": "https://rabatmat.pl/sklep/diablochairs/",
+"sk": "https://kuponmat.sk/obchod/diablochairs/"
+},
+"/shop/diesel-com-eu/": {
+"pl": "https://rabatmat.pl/sklep/diesel/",
+"sk": "https://kuponmat.sk/obchod/diesel/"
+},
+"/shop/dopplershop-cz/": {
+"sk": "https://kuponmat.sk/obchod/dopplershop/"
+},
+"/shop/dormeo-cz/": {
+"sk": "https://kuponmat.sk/obchod/dormeo/"
+},
+"/shop/douglas-cz/": {
+"sk": "https://kuponmat.sk/obchod/douglas/"
+},
+"/shop/dreamlux-cz/": {
+"sk": "https://kuponmat.sk/obchod/dreamlux/"
+},
+"/shop/drezyonline-cz/": {
+"sk": "https://kuponmat.sk/obchod/drezyonline/"
+},
+"/shop/drmax-cz/": {
+"sk": "https://kuponmat.sk/obchod/dr-max/"
+},
+"/shop/dyson-cz/": {
+"sk": "https://kuponmat.sk/obchod/dyson/"
+},
+"/shop/e-sportshop-cz/": {
+"sk": "https://kuponmat.sk/obchod/e-sportshop/"
+},
+"/shop/earplugs-cz/": {
+"sk": "https://kuponmat.sk/obchod/earplugs/"
+},
+"/shop/ecomodi-cz/": {
+"sk": "https://kuponmat.sk/obchod/ecomodi/"
+},
+"/shop/ecosupplements-cz/": {
+"pl": "https://rabatmat.pl/sklep/ecosupplements/",
+"sk": "https://kuponmat.sk/obchod/ecosupplements/"
+},
+"/shop/ekouaer/": {
+"pl": "https://rabatmat.pl/sklep/ekouaer/",
+"sk": "https://kuponmat.sk/obchod/ekouaer/"
+},
+"/shop/ekster-eu/": {
+"pl": "https://rabatmat.pl/sklep/ekster/",
+"sk": "https://kuponmat.sk/obchod/ekster/"
+},
+"/shop/electrolux-cz/": {
+"sk": "https://kuponmat.sk/obchod/electrolux/"
+},
+"/shop/elis-design-cz/": {
+"sk": "https://kuponmat.sk/obchod/elisdesign/"
+},
+"/shop/elitedate-cz/": {
+"sk": "https://kuponmat.sk/obchod/elitedate-sk/"
+},
+"/shop/elmich-cz/": {
+"sk": "https://kuponmat.sk/obchod/elmich/"
+},
+"/shop/emos-cz/": {
+"sk": "https://kuponmat.sk/obchod/emos/"
+},
+"/shop/emp-shop-cz/": {
+"sk": "https://kuponmat.sk/obchod/emp/"
+},
+"/shop/empikfoto-cz/": {
+"sk": "https://kuponmat.sk/obchod/empik-foto/"
+},
+"/shop/enori-cz/": {
+"sk": "https://kuponmat.sk/obchod/enori/"
+},
+"/shop/eobaly-cz/": {
+"sk": "https://kuponmat.sk/obchod/eobaly/"
+},
+"/shop/eobuv-cz/": {
+"sk": "https://kuponmat.sk/obchod/eobuv/"
+},
+"/shop/erexan-eu/": {
+"sk": "https://kuponmat.sk/obchod/erexan/"
+},
+"/shop/erika-fashion/": {
+"sk": "https://kuponmat.sk/obchod/erikafashion/"
+},
+"/shop/esky-cz/": {
+"pl": "https://rabatmat.pl/sklep/esky/",
+"sk": "https://kuponmat.sk/obchod/esky/"
+},
+"/shop/exisport-cz/": {
+"sk": "https://kuponmat.sk/obchod/exisport/"
+},
+"/shop/expondo/": {
+"sk": "https://kuponmat.sk/obchod/expondo/"
+},
+"/shop/eyerim-cz/": {
+"sk": "https://kuponmat.sk/obchod/eyerim/"
+},
+"/shop/ezshop-cz/": {
+"sk": "https://kuponmat.sk/obchod/ezshop/"
+},
+"/shop/fanda-nhl-cz/": {
+"sk": "https://kuponmat.sk/obchod/fanda-nhl/"
+},
+"/shop/fann-cz/": {
+"sk": "https://kuponmat.sk/obchod/fann/"
+},
+"/shop/fc-moto/": {
+"pl": "https://rabatmat.pl/sklep/fc-moto/"
+},
+"/shop/feedo-cz/": {
+"sk": "https://kuponmat.sk/obchod/feedo/"
+},
+"/shop/feelpearls-cz/": {
+"sk": "https://kuponmat.sk/obchod/feelpearls/"
+},
+"/shop/fexi-cz/": {
+"sk": "https://kuponmat.sk/obchod/fexi/"
+},
+"/shop/fischer-cz/": {
+"sk": "https://kuponmat.sk/obchod/fischer/"
+},
+"/shop/fitami-cz/": {
+"sk": "https://kuponmat.sk/obchod/fitami/"
+},
+"/shop/flixbus-cz/": {
+"sk": "https://kuponmat.sk/obchod/flixbus/"
+},
+"/shop/floovia-cz/": {
+"sk": "https://kuponmat.sk/obchod/floovia/"
+},
+"/shop/footshop-cz/": {
+"pl": "https://rabatmat.pl/sklep/footshop/",
+"sk": "https://kuponmat.sk/obchod/footshop/"
+},
+"/shop/forsize-cz/": {
+"sk": "https://kuponmat.sk/obchod/forsize/"
+},
+"/shop/fotoobrazyzplatna-cz/": {
+"sk": "https://kuponmat.sk/obchod/fotoobrazyzplatna/"
+},
+"/shop/freshlabels-cz/": {
+"sk": "https://kuponmat.sk/obchod/freshlabels/"
+},
+"/shop/fusakle-cz/": {
+"sk": "https://kuponmat.sk/obchod/fusakle/"
+},
+"/shop/gavri-cz/": {
+"sk": "https://kuponmat.sk/obchod/gavri/"
+},
+"/shop/geekbuying-com/": {
+"pl": "https://rabatmat.pl/sklep/geekbuying/"
+},
+"/shop/getyourguide-cz/": {
+"sk": "https://kuponmat.sk/obchod/getyourguide/"
+},
+"/shop/glami-cz/": {
+"sk": "https://kuponmat.sk/obchod/glami/"
+},
+"/shop/goldentree-cz/": {
+"pl": "https://rabatmat.pl/sklep/golden-tree/",
+"sk": "https://kuponmat.sk/obchod/golden-tree/"
+},
+"/shop/gourmetkava-cz/": {
+"sk": "https://kuponmat.sk/obchod/gourmetkava/"
+},
+"/shop/govee/": {
+"pl": "https://rabatmat.pl/sklep/govee/",
+"sk": "https://kuponmat.sk/obchod/govee/"
+},
+"/shop/grada-cz/": {
+"sk": "https://kuponmat.sk/obchod/grada/"
+},
+"/shop/grizly-cz/": {
+"sk": "https://kuponmat.sk/obchod/grizly/"
+},
+"/shop/gsklub-cz/": {
+"sk": "https://kuponmat.sk/obchod/gs-klub/"
+},
+"/shop/gymbeam-cz/": {
+"sk": "https://kuponmat.sk/obchod/gymbeam/"
+},
+"/shop/happyfoto-cz/": {
+"sk": "https://kuponmat.sk/obchod/happyfoto/"
+},
+"/shop/healthfactory-cz/": {
+"pl": "https://rabatmat.pl/sklep/healthfactory/",
+"sk": "https://kuponmat.sk/obchod/healthfactory/"
+},
+"/shop/heliumking-cz/": {
+"pl": "https://rabatmat.pl/sklep/heliumking/",
+"sk": "https://kuponmat.sk/obchod/heliumking/"
+},
+"/shop/hellococo-cz/": {
+"sk": "https://kuponmat.sk/obchod/hellococo/"
+},
+"/shop/hellosafe-com/": {
+"sk": "https://kuponmat.sk/obchod/hellosafe/"
+},
+"/shop/hepactumforte-cz/": {
+"sk": "https://kuponmat.sk/obchod/hepactumforte/"
+},
+"/shop/herbatica-cz/": {
+"sk": "https://kuponmat.sk/obchod/herbatica/"
+},
+"/shop/horsefeathers-eu/": {
+"sk": "https://kuponmat.sk/obchod/horsefeathers/"
+},
+"/shop/housebrand-com/": {
+"sk": "https://kuponmat.sk/obchod/house-brand/"
+},
+"/shop/huawei/": {
+"pl": "https://rabatmat.pl/sklep/huawei/"
+},
+"/shop/humanic-cz/": {
+"sk": "https://kuponmat.sk/obchod/humanic/"
+},
+"/shop/husky-cz/": {
+"sk": "https://kuponmat.sk/obchod/husky/"
+},
+"/shop/i-living-cz/": {
+"sk": "https://kuponmat.sk/obchod/i-living/"
+},
+"/shop/i-podlahy-cz/": {
+"sk": "https://kuponmat.sk/obchod/i-podlahy/"
+},
+"/shop/ikea-cz/": {
+"sk": "https://kuponmat.sk/obchod/ikea/"
+},
+"/shop/impresi-cz/": {
+"sk": "https://kuponmat.sk/obchod/impresi/"
+},
+"/shop/imunoklub-cz/": {
+"sk": "https://kuponmat.sk/obchod/imunoklub/"
+},
+"/shop/incacollagen-cz/": {
+"sk": "https://kuponmat.sk/obchod/incacollagen/"
+},
+"/shop/insportline-cz/": {
+"sk": "https://kuponmat.sk/obchod/insportline/"
+},
+"/shop/invia-cz/": {
+"sk": "https://kuponmat.sk/obchod/invia/"
+},
+"/shop/ironaesthetics-cz/": {
+"sk": "https://kuponmat.sk/obchod/ironaesthetics/"
+},
+"/shop/jan-nowak-eu/": {
+"sk": "https://kuponmat.sk/obchod/jan-nowak/"
+},
+"/shop/jbl-cz/": {
+"sk": "https://kuponmat.sk/obchod/jbl/"
+},
+"/shop/jeans-shop-cz/": {
+"sk": "https://kuponmat.sk/obchod/jeans-shop/"
+},
+"/shop/joom-com/": {
+"pl": "https://rabatmat.pl/sklep/joom/",
+"sk": "https://kuponmat.sk/obchod/joom/"
+},
+"/shop/jysk-cz/": {
+"sk": "https://kuponmat.sk/obchod/jysk/"
+},
+"/shop/kabea-cz/": {
+"sk": "https://kuponmat.sk/obchod/kabea/"
+},
+"/shop/kabelecky-cz/": {
+"sk": "https://kuponmat.sk/obchod/kabelecky/"
+},
+"/shop/kabelka-cz/": {
+"sk": "https://kuponmat.sk/obchod/kabelka/"
+},
+"/shop/kadernickyservis-cz/": {
+"sk": "https://kuponmat.sk/obchod/kadernickyservis/"
+},
+"/shop/kancelarskezidle-com/": {
+"sk": "https://kuponmat.sk/obchod/kancelarskezidle/"
+},
+"/shop/kidero-cz/": {
+"sk": "https://kuponmat.sk/obchod/kidero/"
+},
+"/shop/kiwi-com/": {
+"sk": "https://kuponmat.sk/obchod/kiwi/"
+},
+"/shop/kokiskashop-cz/": {
+"sk": "https://kuponmat.sk/obchod/kokiskashop/"
+},
+"/shop/kola-radotin-cz/": {
+"sk": "https://kuponmat.sk/obchod/kola-radotin/"
+},
+"/shop/kolorky-cz/": {
+"sk": "https://kuponmat.sk/obchod/kolorky/"
+},
+"/shop/kompava-cz/": {
+"sk": "https://kuponmat.sk/obchod/kompava/"
+},
+"/shop/kondela-cz/": {
+"sk": "https://kuponmat.sk/obchod/kondela/"
+},
+"/shop/korejskakrasa-eu/": {
+"sk": "https://kuponmat.sk/obchod/korejskakrasa/"
+},
+"/shop/krbylevne-cz/": {
+"sk": "https://kuponmat.sk/obchod/krbylevne/"
+},
+"/shop/kryteo-cz/": {
+"sk": "https://kuponmat.sk/obchod/kryteo/"
+},
+"/shop/kytary-cz/": {
+"pl": "https://rabatmat.pl/sklep/kytary/",
+"sk": "https://kuponmat.sk/obchod/kytary/"
+},
+"/shop/lacoste-cz/": {
+"pl": "https://rabatmat.pl/sklep/lacoste/"
+},
+"/shop/lanotte-cz/": {
+"sk": "https://kuponmat.sk/obchod/lanotte/"
+},
+"/shop/lapert-cz/": {
+"sk": "https://kuponmat.sk/obchod/lapert/"
+},
+"/shop/lavonio-cz/": {
+"pl": "https://rabatmat.pl/sklep/lavonio/",
+"sk": "https://kuponmat.sk/obchod/lavonio/"
+},
+"/shop/lego-com-eu/": {
+"pl": "https://rabatmat.pl/sklep/lego/",
+"sk": "https://kuponmat.sk/obchod/lego/"
+},
+"/shop/leifheit-online-cz/": {
+"sk": "https://kuponmat.sk/obchod/leifheit-online/"
+},
+"/shop/lelosi-cz/": {
+"pl": "https://rabatmat.pl/sklep/lelosi/",
+"sk": "https://kuponmat.sk/obchod/lelosi/"
+},
+"/shop/lentiamo-cz/": {
+"sk": "https://kuponmat.sk/obchod/lentiamo/"
+},
+"/shop/leo-express/": {
+"pl": "https://rabatmat.pl/sklep/leo-express/",
+"sk": "https://kuponmat.sk/obchod/leo-express/"
+},
+"/shop/libristo-cz/": {
+"pl": "https://rabatmat.pl/sklep/libristo/"
+},
+"/shop/lindt-cz/": {
+"sk": "https://kuponmat.sk/obchod/lindt/"
+},
+"/shop/littleshoes-cz/": {
+"sk": "https://kuponmat.sk/obchod/littleshoes/"
+},
+"/shop/lovemosh-eu-cz/": {
+"sk": "https://kuponmat.sk/obchod/lovemosh/"
+},
+"/shop/lovesexshop-cz/": {
+"sk": "https://kuponmat.sk/obchod/lovesexshop/"
+},
+"/shop/lubiwood-world/": {
+"pl": "https://rabatmat.pl/sklep/lubiwood-world/"
+},
+"/shop/manboxeo-cz/": {
+"sk": "https://kuponmat.sk/obchod/manboxeo/"
+},
+"/shop/mannavita-com/": {
+"sk": "https://kuponmat.sk/obchod/mannavita-com/"
+},
+"/shop/manucafe-cz/": {
+"pl": "https://rabatmat.pl/sklep/manucafe/",
+"sk": "https://kuponmat.sk/obchod/manucafe/"
+},
+"/shop/manumi-cz/": {
+"sk": "https://kuponmat.sk/obchod/manumi/"
+},
+"/shop/manutea-cz/": {
+"pl": "https://rabatmat.pl/sklep/manutea/",
+"sk": "https://kuponmat.sk/obchod/manutea/"
+},
+"/shop/marimex-cz/": {
+"sk": "https://kuponmat.sk/obchod/marimex/"
+},
+"/shop/marionnaud-cz/": {
+"sk": "https://kuponmat.sk/obchod/marionnaud/"
+},
+"/shop/mbank-cz/": {
+"sk": "https://kuponmat.sk/obchod/mbank/"
+},
+"/shop/megaknihy-cz/": {
+"sk": "https://kuponmat.sk/obchod/megaknihy/"
+},
+"/shop/mikona-eu/": {
+"sk": "https://kuponmat.sk/obchod/mikona/"
+},
+"/shop/mixit-cz/": {
+"pl": "https://rabatmat.pl/sklep/mixit/",
+"sk": "https://kuponmat.sk/obchod/mixit/"
+},
+"/shop/mobilfox-com/": {
+"sk": "https://kuponmat.sk/obchod/mobilfox/"
+},
+"/shop/modivo-cz/": {
+"sk": "https://kuponmat.sk/obchod/modivo/"
+},
+"/shop/musclesupplements-eu/": {
+"pl": "https://rabatmat.pl/sklep/muscle-supplements/",
+"sk": "https://kuponmat.sk/obchod/musclesupplements/"
+},
+"/shop/myaustria-cz/": {
+"sk": "https://kuponmat.sk/obchod/myaustria/"
+},
+"/shop/myprotein-cz/": {
+"pl": "https://rabatmat.pl/sklep/myprotein/",
+"sk": "https://kuponmat.sk/obchod/myprotein/"
+},
+"/shop/namaximum-cz/": {
+"sk": "https://kuponmat.sk/obchod/namaximum/"
+},
+"/shop/naninails-cz/": {
+"sk": "https://kuponmat.sk/obchod/naninails/"
+},
+"/shop/nanoagtive-cz/": {
+"sk": "https://kuponmat.sk/obchod/nanoagtive/"
+},
+"/shop/naturalprotein-cz/": {
+"sk": "https://kuponmat.sk/obchod/naturalprotein/"
+},
+"/shop/navlas-cz/": {
+"sk": "https://kuponmat.sk/obchod/navlas/"
+},
+"/shop/nazuby-cz/": {
+"sk": "https://kuponmat.sk/obchod/nazuby/"
+},
+"/shop/nefertitis-cz/": {
+"sk": "https://kuponmat.sk/obchod/nefertitis/"
+},
+"/shop/nejlevnejsipneu-cz/": {
+"sk": "https://kuponmat.sk/obchod/nejlevnejsipneu/"
+},
+"/shop/nejvyhodnejsipneu-cz/": {
+"sk": "https://kuponmat.sk/obchod/nejvyhodnejsipneu/"
+},
+"/shop/newbalance-cz/": {
+"pl": "https://rabatmat.pl/sklep/newbalance/",
+"sk": "https://kuponmat.sk/obchod/new-balance/"
+},
+"/shop/noblepanacea-com/": {
+"pl": "https://rabatmat.pl/sklep/noble-panacea/"
+},
+"/shop/notino-cz/": {
+"sk": "https://kuponmat.sk/obchod/notino/"
+},
+"/shop/obchod-vtp-cz/": {
+"sk": "https://kuponmat.sk/obchod/obchod-vtp/"
+},
+"/shop/obi-cz/": {
+"sk": "https://kuponmat.sk/obchod/obi/"
+},
+"/shop/odimon-cz/": {
+"sk": "https://kuponmat.sk/obchod/odimon/"
+},
+"/shop/okfish-cz/": {
+"sk": "https://kuponmat.sk/obchod/okfish/"
+},
+"/shop/olivie-cz/": {
+"sk": "https://kuponmat.sk/obchod/olivie/"
+},
+"/shop/omegamarine-cz/": {
+"sk": "https://kuponmat.sk/obchod/omegamarine/"
+},
+"/shop/orinbody-cz/": {
+"sk": "https://kuponmat.sk/obchod/orinbody/"
+},
+"/shop/osloskinlab-cz/": {
+"sk": "https://kuponmat.sk/obchod/osloskinlab/"
+},
+"/shop/outdoor-fashion-cz/": {
+"sk": "https://kuponmat.sk/obchod/outdoor-fashion/"
+},
+"/shop/outdoormarket-cz/": {
+"sk": "https://kuponmat.sk/obchod/outdoormarket/"
+},
+"/shop/oxalisdessous-cz/": {
+"sk": "https://kuponmat.sk/obchod/oxalis-dessous/"
+},
+"/shop/oxybag-cz/": {
+"sk": "https://kuponmat.sk/obchod/oxybag/"
+},
+"/shop/ozonidy-cz/": {
+"sk": "https://kuponmat.sk/obchod/ozonidy/"
+},
+"/shop/panakeia-cz/": {
+"sk": "https://kuponmat.sk/obchod/panakeia/"
+},
+"/shop/parapetydeokork-cz/": {
+"sk": "https://kuponmat.sk/obchod/parapetydeokork/"
+},
+"/shop/parys-cz/": {
+"sk": "https://kuponmat.sk/obchod/parys/"
+},
+"/shop/penepex-cz/": {
+"sk": "https://kuponmat.sk/obchod/penepex/"
+},
+"/shop/petexpert-cz/": {
+"sk": "https://kuponmat.sk/obchod/petexpert/"
+},
+"/shop/picasee-cz/": {
+"pl": "https://rabatmat.pl/sklep/picasee/",
+"sk": "https://kuponmat.sk/obchod/picasee/"
+},
+"/shop/pidilidi-cz/": {
+"sk": "https://kuponmat.sk/obchod/pidilidi/"
+},
+"/shop/pilulka-cz/": {
+"sk": "https://kuponmat.sk/obchod/pilulka/"
+},
+"/shop/planeo-cz/": {
+"sk": "https://kuponmat.sk/obchod/planeo/"
+},
+"/shop/pneuboss-cz/": {
+"sk": "https://kuponmat.sk/obchod/pneuboss/"
+},
+"/shop/pompo-cz/": {
+"sk": "https://kuponmat.sk/obchod/pompo/"
+},
+"/shop/portu-cz/": {
+"sk": "https://kuponmat.sk/obchod/portu/"
+},
+"/shop/proerecta-cz/": {
+"sk": "https://kuponmat.sk/obchod/proerecta/"
+},
+"/shop/profikuchar-cz/": {
+"sk": "https://kuponmat.sk/obchod/profikuchar/"
+},
+"/shop/puccini-cz/": {
+"pl": "https://rabatmat.pl/sklep/puccini/",
+"sk": "https://kuponmat.sk/obchod/puccini/"
+},
+"/shop/puravia-cz/": {
+"sk": "https://kuponmat.sk/obchod/puravia/"
+},
+"/shop/puzzleyou-cz/": {
+"sk": "https://kuponmat.sk/obchod/puzzleyou/"
+},
+"/shop/queens-cz/": {
+"sk": "https://kuponmat.sk/obchod/queens/"
+},
+"/shop/rajapack-cz/": {
+"sk": "https://kuponmat.sk/obchod/rajapack/"
+},
+"/shop/reduxin-cz/": {
+"sk": "https://kuponmat.sk/obchod/reduxin/"
+},
+"/shop/reedog-cz/": {
+"sk": "https://kuponmat.sk/obchod/reedog/"
+},
+"/shop/refundio-cz/": {
+"sk": "https://kuponmat.sk/obchod/refundio/"
+},
+"/shop/regiojet-cz/": {
+"sk": "https://kuponmat.sk/obchod/regiojet/"
+},
+"/shop/rehabilitacnipomucky-cz/": {
+"sk": "https://kuponmat.sk/obchod/rehabilitacnipomucky/"
+},
+"/shop/remixshop-cz/": {
+"sk": "https://kuponmat.sk/obchod/remixshop/"
+},
+"/shop/reserved-com/": {
+"sk": "https://kuponmat.sk/obchod/reserved/"
+},
+"/shop/restorio-cz/": {
+"sk": "https://kuponmat.sk/obchod/restorio/"
+},
+"/shop/revolut-com/": {
+"sk": "https://kuponmat.sk/obchod/revolut/"
+},
+"/shop/roseskingdom-cz/": {
+"sk": "https://kuponmat.sk/obchod/roseskingdom/"
+},
+"/shop/royalbay-cz/": {
+"sk": "https://kuponmat.sk/obchod/royalbay/"
+},
+"/shop/rufruf-cz/": {
+"sk": "https://kuponmat.sk/obchod/rufruf/"
+},
+"/shop/sablio-cz/": {
+"sk": "https://kuponmat.sk/obchod/sablio/"
+},
+"/shop/samsung-com/": {
+"pl": "https://rabatmat.pl/sklep/samsung/",
+"sk": "https://kuponmat.sk/obchod/samsung/"
+},
+"/shop/sanitino-cz/": {
+"pl": "https://rabatmat.pl/sklep/sanitino/",
+"sk": "https://kuponmat.sk/obchod/sanitino/"
+},
+"/shop/scandishop-cz/": {
+"sk": "https://kuponmat.sk/obchod/scandishop/"
+},
+"/shop/sencor-cz/": {
+"sk": "https://kuponmat.sk/obchod/sencor/"
+},
+"/shop/sensilab-cz/": {
+"sk": "https://kuponmat.sk/obchod/sensilab/"
+},
+"/shop/sephora-cz/": {
+"pl": "https://rabatmat.pl/sklep/sephora/"
+},
+"/shop/shapenbarefoot-com/": {
+"pl": "https://rabatmat.pl/sklep/shape-n-barefoot/"
+},
+"/shop/shirttuning-cz/": {
+"sk": "https://kuponmat.sk/obchod/shirttuning/"
+},
+"/shop/shooos-cz/": {
+"sk": "https://kuponmat.sk/obchod/shooos/"
+},
+"/shop/sinsay-com/": {
+"sk": "https://kuponmat.sk/obchod/sinsay/"
+},
+"/shop/sixtol-cz/": {
+"sk": "https://kuponmat.sk/obchod/sixtol/"
+},
+"/shop/sizeer-cz/": {
+"sk": "https://kuponmat.sk/obchod/sizeer/"
+},
+"/shop/skinners-cz/": {
+"sk": "https://kuponmat.sk/obchod/skinners/"
+},
+"/shop/sky-showtime-cz/": {
+"pl": "https://rabatmat.pl/sklep/skyshowtime/",
+"sk": "https://kuponmat.sk/obchod/sky-showtime/"
+},
+"/shop/slippsy-cz/": {
+"sk": "https://kuponmat.sk/obchod/slippsy/"
+},
+"/shop/soaphoria-cz/": {
+"sk": "https://kuponmat.sk/obchod/soaphoria/"
+},
+"/shop/sofia-cz/": {
+"sk": "https://kuponmat.sk/obchod/sofia/"
+},
+"/shop/solapoint-cz/": {
+"sk": "https://kuponmat.sk/obchod/solapoint/"
+},
+"/shop/sorrygravity-cz/": {
+"sk": "https://kuponmat.sk/obchod/sorrygravity/"
+},
+"/shop/sparkys-cz/": {
+"sk": "https://kuponmat.sk/obchod/sparkys/"
+},
+"/shop/sportano-cz/": {
+"sk": "https://kuponmat.sk/obchod/sportano/"
+},
+"/shop/sportby-cz/": {
+"sk": "https://kuponmat.sk/obchod/sportby/"
+},
+"/shop/sportisimo-cz/": {
+"pl": "https://rabatmat.pl/sklep/sportisimo/",
+"sk": "https://kuponmat.sk/obchod/sportisimo/"
+},
+"/shop/status-pomocnici-cz/": {
+"sk": "https://kuponmat.sk/obchod/status-pomocnici/"
+},
+"/shop/stoporex-cz/": {
+"sk": "https://kuponmat.sk/obchod/stoporex/"
+},
+"/shop/stretchfit-cz/": {
+"sk": "https://kuponmat.sk/obchod/stretchfit/"
+},
+"/shop/stylevana-com/": {
+"sk": "https://kuponmat.sk/obchod/stylevana/"
+},
+"/shop/superpotraviny-naturalis-cz/": {
+"sk": "https://kuponmat.sk/obchod/superpotraviny-naturalis/"
+},
+"/shop/supersklep-cz/": {
+"sk": "https://kuponmat.sk/obchod/super-sklep/"
+},
+"/shop/superzoo-cz/": {
+"sk": "https://kuponmat.sk/obchod/superzoo/"
+},
+"/shop/suunto-com/": {
+"pl": "https://rabatmat.pl/sklep/suunto/"
+},
+"/shop/svojtka-cz/": {
+"sk": "https://kuponmat.sk/obchod/svojtka/"
+},
+"/shop/swee-cz/": {
+"sk": "https://kuponmat.sk/obchod/swee/"
+},
+"/shop/swimaholic-cz/": {
+"pl": "https://rabatmat.pl/sklep/swimaholic/",
+"sk": "https://kuponmat.sk/obchod/swimaholic/"
+},
+"/shop/symprove-cz/": {
+"sk": "https://kuponmat.sk/obchod/symprove/"
+},
+"/shop/tchibo-cz/": {
+"sk": "https://kuponmat.sk/obchod/tchibo/"
+},
+"/shop/temu-com/": {
+"sk": "https://kuponmat.sk/obchod/temu/"
+},
+"/shop/tenways-com/": {
+"sk": "https://kuponmat.sk/obchod/tenways/"
+},
+"/shop/thestreets-cz/": {
+"pl": "https://rabatmat.pl/sklep/the-streets/",
+"sk": "https://kuponmat.sk/obchod/the-streets/"
+},
+"/shop/theywear-cz/": {
+"sk": "https://kuponmat.sk/obchod/theywear/"
+},
+"/shop/tiahome-cz/": {
+"sk": "https://kuponmat.sk/obchod/tiahome/"
+},
+"/shop/tierraverde-cz/": {
+"sk": "https://kuponmat.sk/obchod/tierraverde/"
+},
+"/shop/timestore-cz/": {
+"sk": "https://kuponmat.sk/obchod/timestore/"
+},
+"/shop/tipa-eu/": {
+"sk": "https://kuponmat.sk/obchod/tipa/"
+},
+"/shop/top4running-cz/": {
+"sk": "https://kuponmat.sk/obchod/top4running/"
+},
+"/shop/topgal-cz/": {
+"sk": "https://kuponmat.sk/obchod/topgal/"
+},
+"/shop/travelking-cz/": {
+"pl": "https://rabatmat.pl/sklep/travelking/",
+"sk": "https://kuponmat.sk/obchod/travelking/"
+},
+"/shop/trikon-cz/": {
+"sk": "https://kuponmat.sk/obchod/trikon/"
+},
+"/shop/triola-cz/": {
+"sk": "https://kuponmat.sk/obchod/triola/"
+},
+"/shop/trotec-com/": {
+"pl": "https://rabatmat.pl/sklep/trotec/"
+},
+"/shop/unizdrav-cz/": {
+"sk": "https://kuponmat.sk/obchod/unizdrav/"
+},
+"/shop/valmio-cz/": {
+"sk": "https://kuponmat.sk/obchod/valmio/"
+},
+"/shop/veneti-cz/": {
+"sk": "https://kuponmat.sk/obchod/veneti/"
+},
+"/shop/vidaxl/": {
+"pl": "https://rabatmat.pl/sklep/vidaxl/",
+"sk": "https://kuponmat.sk/obchod/vidaxl/"
+},
+"/shop/vilgain-cz/": {
+"sk": "https://kuponmat.sk/obchod/vilgain/"
+},
+"/shop/vimax-cz/": {
+"sk": "https://kuponmat.sk/obchod/vimax/"
+},
+"/shop/vivantis-cz/": {
+"sk": "https://kuponmat.sk/obchod/vivantis/"
+},
+"/shop/voghion/": {
+"pl": "https://rabatmat.pl/sklep/voghion/",
+"sk": "https://kuponmat.sk/obchod/voghion/"
+},
+"/shop/volumizer-cz/": {
+"sk": "https://kuponmat.sk/obchod/volumizer/"
+},
+"/shop/vuch-cz/": {
+"sk": "https://kuponmat.sk/obchod/vuch/"
+},
+"/shop/vykupujeme-online-cz/": {
+"sk": "https://kuponmat.sk/obchod/vykupujeme-online/"
+},
+"/shop/vyprodejpovleceni-cz/": {
+"sk": "https://kuponmat.sk/obchod/vyprodejpovleceni/"
+},
+"/shop/warsaw-sneaker-store-com/": {
+"sk": "https://kuponmat.sk/obchod/warsaw-sneaker-store/"
+},
+"/shop/watchclick-com/": {
+"sk": "https://kuponmat.sk/obchod/watchclick-com/"
+},
+"/shop/wearmedicine-cz/": {
+"sk": "https://kuponmat.sk/obchod/wearmedicine/"
+},
+"/shop/wolt-com/": {
+"sk": "https://kuponmat.sk/obchod/wolt/"
+},
+"/shop/worldee-com/": {
+"pl": "https://rabatmat.pl/sklep/worldee/"
+},
+"/shop/xxxlutz-cz/": {
+"sk": "https://kuponmat.sk/obchod/xxxlutz/"
+},
+"/shop/zalando-cz/": {
+"sk": "https://kuponmat.sk/obchod/zalando/"
+},
+"/shop/zapakuj-cz/": {
+"sk": "https://kuponmat.sk/obchod/zapakuj/"
+},
+"/shop/zlate-zrnko-cz/": {
+"sk": "https://kuponmat.sk/obchod/zlatezrnko/"
+},
+"/shop/zoohit-cz/": {
+"sk": "https://kuponmat.sk/obchod/zoohit/"
+}
+}

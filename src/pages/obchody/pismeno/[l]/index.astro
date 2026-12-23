@@ -1,0 +1,13 @@
+---
+/** /obchody/pismeno/<x>/ = page-tpl_stores_alt.php with the letter query var. */
+import Wp from '../../../../layouts/Wp.astro';
+import { only } from '../../../../wp/only';
+import { renderStoresAlt, storeLetterSlugs } from '../../../../tpl/page-stores-alt';
+import { get_page_by_path } from '../../../../wp/wp';
+export function getStaticPaths() {
+  if (!only('hubs') && !only('pages')) return [];
+  return storeLetterSlugs().map(({ slug, letter }) => ({ params: { l: slug }, props: { letter } }));
+}
+const { ctx, main } = renderStoresAlt(get_page_by_path('obchody')!, Astro.props.letter);
+---
+<Wp ctx={ctx} main={main} />

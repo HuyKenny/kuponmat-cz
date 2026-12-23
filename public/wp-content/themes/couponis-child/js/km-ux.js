@@ -498,9 +498,23 @@
         if (!b || b.disabled) { return; }
         var box = b.closest('.km-vote-box');
         var id = box && box.getAttribute('data-km-vote-box');
-        if (!id || !cfg.vote) { return; }
+        if (!id) { return; }
         var msg = box.querySelector('.km-vote-msg');
         var btns = box.querySelectorAll('.km-vote-btn');
+        if (!cfg.vote) {
+            // Static site (no REST endpoint): the vote is kept in localStorage and sent to GA4 only, no POST.
+            var vote = b.getAttribute('data-vote');
+            var st = loadVotes()[id] || {};
+            var mine0 = { result: vote === 'used' ? (st.result || '') : vote, used: vote === 'used' ? true : !!st.used };
+            for (var s = 0; s < btns.length; s++) {
+                var sv = btns[s].getAttribute('data-vote');
+                btns[s].setAttribute('aria-pressed', (sv === 'used' ? mine0.used : mine0.result === sv) ? 'true' : 'false');
+            }
+            saveVote(id, mine0);
+            msg.textContent = vote === 'failed' ? 'Děkujeme, zkontrolujeme to.' : 'Děkujeme za hlas.';
+            gaEvent('coupon_vote', { coupon_id: String(id), vote: vote });
+            return;
+        }
         for (var i = 0; i < btns.length; i++) { btns[i].disabled = true; }
         msg.textContent = 'Odesílám…';
         fetch(cfg.vote, {
