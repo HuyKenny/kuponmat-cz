@@ -15,7 +15,7 @@ from pathlib import Path
 MAX_FILES = 19000          # Pages Free: 20,000 files per deployment
 MAX_STATIC, MAX_DYNAMIC = 2000, 100
 MUST = ['index.html', 'shop/alza-cz/index.html', 'slevove-kupony/index.html', 'obchody/index.html', 'letaky/index.html',
-        'kupony/elektronika/index.html', '404.html', 'robots.txt', 'sitemap_index.xml', '_redirects', '_headers',
+        'kupony/elektronika-a-spotrebice/index.html', '404.html', 'robots.txt', 'sitemap_index.xml', '_redirects', '_headers',
         'km-data/stores.json', 'akce/index.html', 'akce/sitemap.xml']
 
 

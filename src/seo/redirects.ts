@@ -196,8 +196,15 @@ export function buildRedirects(): RedirectBuild {
     return ours ? ours.to : cur;
   };
 
+  // live redirects that were wrong guesses of WP's redirect_guess_404_permalink (a coupon that merely mentions the
+  // store); the static site sends them to the store itself instead of copying the bug
+  const LIVE_BUG_FIX: Record<string, string> = {
+    '/coupon-store/alza/': '/shop/alza-cz/',
+    '/coupon-store/twisto/': '/shop/twisto-cz/',
+  };
   const consider = (from: string, weight: number, k?: Known) => {
     if (!from.startsWith('/') || /\s/.test(from) || from.length > 400) return;
+    if (LIVE_BUG_FIX[from]) { if (!rules.has(from)) rules.set(from, { from, to: LIVE_BUG_FIX[from], code: 301, weight: Math.max(weight, 1e6), via: 'live-bug-fix' } as any); return; }
     if (rules.has(from)) { rules.get(from)!.weight = Math.max(rules.get(from)!.weight, weight); return; }
     const ours = finalTarget(from, { guess: !!(k && k.liveFinal) });
     const live = k && k.liveStatus && k.liveStatus >= 300 && k.liveStatus < 400 ? liveFinalOf(from) : null;
