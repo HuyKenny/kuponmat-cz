@@ -82,10 +82,7 @@ export function kuponmat_v2_ending_soon_ids(limit = 8): number[] {
   return ids.filter((id) => kuponmat_v2_expire_ts(id) > now).slice(0, limit);
 }
 
-const storeGrid = (stores: Term[], words: [string, string, string], displayName = true) => stores.map((s) => {
-  if (displayName) return storeCard(s, words);
-  return storeCard(s, words);
-}).join('');
+const storeGrid = (stores: Term[], words: [string, string, string]) => stores.map((s) => storeCard(s, words)).join('');
 
 export function renderFront(p: Post): { ctx: PageCtx; main: string } {
   setLoopContext({ isStoreTax: false, requestUri: '/' });
@@ -444,4 +441,3 @@ ${HOME_FAQ.map(([q, a]) => `                                <details class="km-f
 <script type="application/ld+json">${jsonUnescaped({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: HOME_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}</script>
 
 `;
-void storeGrid; void kuponmat_store_mod_phrase;

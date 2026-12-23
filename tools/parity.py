@@ -23,7 +23,8 @@ def load_snapshot(d):
 
 
 def dist_file(dist, path):
-    p = dist / path.lstrip('/')
+    from urllib.parse import unquote
+    p = dist / unquote(path).lstrip('/')
     if path.endswith('/'):
         p = p / 'index.html'
     return p if p.exists() else None

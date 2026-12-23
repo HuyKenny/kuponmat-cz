@@ -269,8 +269,8 @@ export function wptexturize(s: string): string {
     .replace(/(\s)--(\s)/g, '$1&#8211;$2')
     .replace(/ - /g, ' &#8211; ')
     .replace(/\.\.\./g, '&#8230;')
-    .replace(/(^|[\s(\[{>])"(?=\S)/g, '$1&#8222;')
-    .replace(/"/g, '&#8220;')
+    .replace(/(^|[\s(\[{>])"(?=\S)/g, '$1&#8220;') // live cs_CZ keeps WP's default “ ” for texturized quotes
+    .replace(/"/g, '&#8221;')
     .replace(/(\w)'(\w)/g, '$1&#8217;$2');
 }
 
