@@ -23,6 +23,7 @@ function jsonl<T>(name: string): T[] {
   if (!fs.existsSync(f)) return [];
   return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 }
+export function dataJson<T>(name: string, dflt: T): T { return json(name, dflt); }
 function json<T>(name: string, dflt: T): T {
   const f = path.join(DATA_DIR, name);
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : dflt;

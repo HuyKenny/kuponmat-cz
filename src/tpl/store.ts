@@ -15,6 +15,7 @@ import {
   displayTerm, km_fin_is_store, km_fin_warn_html, km_get_the_title, km_kasina_is_store, km_kasina_warn_html, kuponmat_cs_date, kuponmat_cs_month_low,
   kuponmat_cs_month_nom, kuponmat_get_store_logo_simple, kuponmat_store_brand_alias, kuponmat_store_display_name, kuponmat_store_is_service,
   kuponmat_store_kind, kuponmat_store_mod_phrase, kuponmat_store_stats, localDate, post_terms, the_content, U,
+  km_seo_test, kuponmat_store_query_name,
 } from './store-helpers';
 import {
   getPageCoupons, kuponmat_v2_coupon_group, kuponmat_v2_coupon_group_labels, kuponmat_v2_sort_by_discount, renderCouponListItem, setLoopContext,
@@ -41,10 +42,10 @@ export function storePageCount(t: Term): number { return Math.max(1, Math.ceil(s
 /* ---------------------------------------------------------------- SEO: title / description */
 export function kuponmat_seo_store_title(term: Term): string {
   const fresh = ' (' + kuponmat_cs_month_nom() + ' ' + localDate('Y') + ')';
-  const tail = ' | KupónMat';
-  let name = kuponmat_store_display_name(term);
-  const alias = kuponmat_store_brand_alias(term);
-  if (alias !== '') name = alias;
+  // test group: the value wins over the brand tail (SERP winners spend the 60 chars on "{Brand} slevový kód {value}")
+  const test = km_seo_test(term);
+  const tail = test ? '' : ' | KupónMat';
+  const name = kuponmat_store_query_name(term);
   const core = String(get_term_meta(term.id, '_km_seo_title') || '').trim();
   if (core !== '') {
     for (const cv of [core + fresh + tail, core + fresh, core]) if (mb_strlen(cv) <= 60) return cv;
@@ -80,6 +81,7 @@ export function kuponmat_seo_store_title(term: Term): string {
   const variants = v.map((x) => kuponmat_store_mod_phrase(x, term.id));
   for (const x of variants) {
     if (mb_strlen(x) <= 60) return x;
+    if (tail === '') continue;
     const bez = x.split(tail).join('');
     if (bez !== x && mb_strlen(bez) <= 60 && /(slevový kód|slevový kupón|sleva)[^(]*(\d|zdarma)/u.test(bez)) return bez;
   }
@@ -172,7 +174,32 @@ function kuponmat_seo_store_lead(term: Term, display: string): string {
   return lead + '.';
 }
 /** Rank Math description for the store (term meta rank_math_description, else %term_description%) → theme filter. */
+/** Test group: "{Brand} slevový kód (prosinec 2026): 21 nabídek, sleva až 30 %. Ověřeno 30. 11." + the store's own text. */
+function km_seo_test_description(term: Term, rest: string): string {
+  const name = kuponmat_store_query_name(term);
+  const { count, max } = kuponmat_store_stats(term.id);
+  const isService = kuponmat_store_is_service(term);
+  let lead = `${name} ${isService ? 'nabídky' : kuponmat_store_mod_phrase('slevový kód', term.id)} (${kuponmat_cs_month_low()} ${localDate('Y')})`;
+  if (count > 0) lead += `: ${count} ${kuponmat_cs_plural(count, 'nabídka', 'nabídky', 'nabídek')}`;
+  if (max >= 5 && !isService) lead += `, sleva až ${max} %`;   // same threshold as the title ladder
+  lead += '.';
+  const over = String(get_term_meta(term.id, '_km_overeno') || '');
+  const ts = over ? Date.parse(over + 'T12:00:00Z') : 0;
+  if (ts && ts > Number(current_time('timestamp')) * 1000 - 60 * 86400 * 1000) {
+    const d = new Date(ts);
+    lead += ` Ověřeno ${d.getUTCDate()}. ${d.getUTCMonth() + 1}.`;
+  }
+  // drop the generic lead the stored text may already carry ("X slevový kód (prosinec 2026): 21 nabídek…")
+  rest = rest.replace(/^[^.]*\((leden|únor|březen|duben|květen|červen|červenec|srpen|září|říjen|listopad|prosinec) \d{4}\)[^.]*\.\s*/u, '');
+  return kuponmat_seo_trim_desc_list((lead + ' ' + rest).trim());
+}
 export function kuponmat_store_meta_description(term: Term): string {
+  if (km_seo_test(term) && kuponmat_store_kind(term) !== 'casino') {
+    let own = String(get_term_meta(term.id, 'rank_math_description') || '') || wp_strip_all_tags(term.description || '');
+    own = own.trim();
+    if (kuponmat_seo_desc_should_replace(own)) own = '';
+    return km_seo_test_description(term, kuponmat_seo_desc_drop_stale(own));
+  }
   let description = String(get_term_meta(term.id, 'rank_math_description') || '');
   if (description === '') description = wp_strip_all_tags(term.description || '');
   description = description.trim();
@@ -263,7 +290,7 @@ export function renderStore(rawTerm: Term, paged = 1): { ctx: PageCtx; main: str
   m += '\n        <div class="km-store-header">\n            <div class="km-store-header-logo">\n                ';
   if (storeImage) m += kuponmat_get_store_logo_simple(storeImage, display + ' logo', 'medium', 'km-store-logo-main');
   m += '            </div>\n            <div class="km-store-header-info">\n';
-  m += '                <h1>' + esc_html(display + ' ' + pageLabel) + '</h1>\n                ';
+  m += '                <h1>' + esc_html((km_seo_test(store) ? kuponmat_store_query_name(store) : display) + ' ' + pageLabel) + '</h1>\n                ';
   const alias = kuponmat_store_brand_alias(store);
   if (alias !== '') m += '<p class="km-store-alias">Známé také jako <strong>' + esc_html(alias) + '</strong></p>\n                ';
   const stats = kuponmat_store_stats(store.id);

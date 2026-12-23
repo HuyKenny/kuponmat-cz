@@ -85,6 +85,8 @@ export function renderHead(c: PageCtx): string {
     rankMathBlock(s),
     `<link rel="alternate" type="application/rss+xml" title="KupónMat &raquo; RSS zdroj" href="${SITE}/feed/" />`,
     `<link rel="preload" href="${THEME}/fonts/bricolage-km.woff2" as="font" type="font/woff2" crossorigin>`,
+    // uploads live on R2 (media.kuponmat.cz) since 23. 12. 2026: open the connection before the store logo (LCP) is discovered
+    '<link rel="preconnect" href="https://media.kuponmat.cz">',
     `<link rel="icon" href="${THEME}/favicon.svg" type="image/svg+xml">`,
     `<link rel="manifest" href="${THEME}/assets/site.webmanifest">`,
     '<meta name="theme-color" content="#FFF8EE">',
@@ -293,7 +295,7 @@ export function renderFooterTail(c: PageCtx): string {
 
 <script id="jquery-core-js" defer src="${SITE}/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
 <script id="bootstrap-js" defer src="${PARENT}/js/bootstrap.min.js?ver=${ASSET_VER}"></script>
-<script id="cookie-js" src="${PARENT}/js/js.cookie.js?ver=${ASSET_VER}"></script>
+<script id="cookie-js" defer src="${PARENT}/js/js.cookie.js?ver=${ASSET_VER}"></script>
 <script id="couponis-custom-js-extra">
 var couponis_overall_data = {"url":"${PARENT}","markers_max_zoom":"14","marker_icon":"","ajaxurl":"${SITE}/km-data/","enable_sticky":"yes","locale_done":"Done","locale_now":"Now","tns_please_enter":"Please enter","tns_chars":"or more characters","tns_no_results":"No results found","tns_searching":"Searching...","nonce":""};
 </script>

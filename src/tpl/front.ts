@@ -16,6 +16,7 @@ import { renderCouponCard, setLoopContext, kuponmat_v2_coupon_value_html } from 
 import {
   kuponmat_clean_coupon_title, kuponmat_cs_date, kuponmat_get_coupon_store, kuponmat_get_store_image, kuponmat_logo_k, kuponmat_store_display_name,
   kuponmat_store_mod_phrase, kuponmat_v2_expire_ts, km_get_the_title,
+  km_seo_test, kuponmat_store_query_name,
 } from './store-helpers';
 import {
   DAY, jsonUnescaped, kuponmat_crawl_push_html, kuponmat_hreflang, kuponmat_priority_store_links, kuponmat_v2_homepage_ids, kuponmat_v2_new_stores,
@@ -288,7 +289,7 @@ ${body}                            </div>
       for (const s of bl) {
         const t = get_term_by('slug', String(s), 'coupon-store');
         if (!t) continue;
-        h += `                                <a class="km-cat-store-chip" href="${esc_url(get_term_link(t))}">${esc_html(kuponmat_store_mod_phrase(kuponmat_store_display_name(t) + ' slevový kód', t.id))}</a>\n`;
+        h += `                                <a class="km-cat-store-chip" href="${esc_url(get_term_link(t))}">${esc_html(kuponmat_store_mod_phrase((km_seo_test(t) ? kuponmat_store_query_name(t) : kuponmat_store_display_name(t)) + ' slevový kód', t.id))}</a>\n`;
       }
       h += '                            </div>\n        </div>\n    </section>\n    ';
     }

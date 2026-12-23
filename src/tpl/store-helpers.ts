@@ -6,7 +6,7 @@
  * kuponmat_store_display_name() during page renders. Use displayTerm()/kuponmat_get_coupon_store() to get the
  * same objects the templates see; the raw term (db) is what admin-ajax and the queried object carry.
  */
-import { db, type Post, type Term } from '../wp/db';
+import { db, dataJson, type Post, type Term } from '../wp/db';
 import {
   current_time, esc_attr, esc_url, get_option, get_post, get_post_meta, get_term, get_term_by, get_term_meta, html_entity_decode,
   mb_strlen, number_format_i18n, phpDate, time, wp_get_attachment_image, wp_get_attachment_image_src, wp_strip_all_tags, wpautop, crc32,
@@ -227,6 +227,21 @@ export function displayTerm(t: Term | number | null): Term | null {
   if (!term) return null;
   if (term.tax !== 'coupon-store') return term;
   return memo(_disp, term.id, () => { const n = kuponmat_store_display_name(term); return { ...term, name: n !== '' ? n : term.name }; });
+}
+/* ---------------------------------------------------------------- SEO experiment 23. 12. 2026 */
+/** data/seo-test.json (scripts/kuponmat/km-partneri-seo.py): partner stores that get the on-page package; the rest is the control group. */
+let _seoTest: Set<string> | null = null;
+export function km_seo_test(term: Term | null | undefined): boolean {
+  _seoTest ??= new Set(dataJson<{ test?: string[] }>('seo-test.json', {}).test ?? []);
+  return !!term && _seoTest.has(term.slug);
+}
+/** Brand in the form people search it (data/seo-brand.json, from GSC queries): "About You", not "AboutYou.cz". Test stores only. */
+let _seoBrand: Record<string, string> | null = null;
+export function kuponmat_store_query_name(term: Term): string {
+  const alias = kuponmat_store_brand_alias(term);
+  if (!km_seo_test(term)) return alias !== '' ? alias : kuponmat_store_display_name(term);
+  _seoBrand ??= dataJson<Record<string, string>>('seo-brand.json', {});
+  return alias !== '' ? alias : (_seoBrand[term.slug] || kuponmat_store_display_name(term));
 }
 export function kuponmat_store_brand_alias(term: Term | null): string {
   if (!term || !term.id) return '';

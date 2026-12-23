@@ -17,6 +17,7 @@ import { renderCouponListItem, setLoopContext } from './coupon-item';
 import {
   km_fin_warn_html, km_kasina_warn_html, kuponmat_clean_coupon_title, kuponmat_coupon_is_expired, kuponmat_cs_month_low, kuponmat_cs_month_nom,
   kuponmat_discount_is_conditional, kuponmat_store_brand_alias, kuponmat_store_display_name, kuponmat_store_mod_phrase, km_get_the_title, post_terms,
+  km_seo_test, kuponmat_store_query_name,
 } from './store-helpers';
 import {
   categoryCouponsByDate, couponsByDate, jsonUnescaped, kuponmat_hreflang, kuponmat_priority_store_ids, kuponmat_seo_trim_desc, kuponmat_v2_newest_stores,
@@ -249,7 +250,7 @@ export function renderCategory(cat: Term, page = 1): { ctx: PageCtx; main: strin
 `;
     for (const t of cb) {
       const alias = kuponmat_store_brand_alias(t);
-      const n = alias !== '' ? alias : kuponmat_store_display_name(t);
+      const n = km_seo_test(t) ? kuponmat_store_query_name(t) : alias !== '' ? alias : kuponmat_store_display_name(t);
       h += `                <a href="${esc_url(get_term_link(t))}" class="km-cat-store-chip">${esc_html(kuponmat_store_mod_phrase(n + ' slevový kód', t.id))}</a>\n`;
     }
     h += '            </div>\n        </div>\n';
