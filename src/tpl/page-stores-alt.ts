@@ -117,12 +117,13 @@ ${I}<a href="${esc_url(filterBase)}"${activeLetter === '' ? ' class="km-letter-a
                 </p>
 `;
     }
+    let nLogo = 0;
     for (const k of keys) {
       h += `                            <div class="km-stores-letter">${esc_html(k)}</div>
                 <div class="km-stores-grid">
 `;
       for (const s of grouped.get(k)!) {
-        const img = kuponmat_get_store_logo_fast({ ...get_term(s.term_id)!, name: s.name });
+        const img = kuponmat_get_store_logo_fast({ ...get_term(s.term_id)!, name: s.name }, 'couponis-logo', nLogo++ >= 8);
         h += `                                        <a href="${esc_url(`${SITE}/shop/${s.slug}/`)}" class="km-store-card">
                         ${img || `<span class="km-store-initial">${esc_html(mb_substr(s.name, 0, 1))}</span>`}                        <div>
                             <div class="store-name">${esc_html(s.name)}</div>

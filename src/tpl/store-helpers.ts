@@ -349,7 +349,8 @@ export function kuponmat_get_store_image(termId: number, size = 'kuponmat-store-
   }
   return wp_get_attachment_image(id, size);
 }
-export function kuponmat_get_store_logo_fast(store: Term, size = 'couponis-logo'): string {
+/** `lazy`: for long logo grids (/obchody/) — only the first cards should compete for bandwidth with fetchpriority=high. */
+export function kuponmat_get_store_logo_fast(store: Term, size = 'couponis-logo', lazy = false): string {
   if (!store?.id) return '';
   const id = Number(get_term_meta(store.id, 'store_image') || 0);
   if (!id) return '';
@@ -357,6 +358,7 @@ export function kuponmat_get_store_logo_fast(store: Term, size = 'couponis-logo'
   for (const s of [size, 'medium', 'thumbnail', 'full']) { src = wp_get_attachment_image_src(id, s); if (src?.[0]) break; }
   if (!src?.[0]) return '';
   const w = src[1] || 80, h = src[2] || 80;
+  if (lazy) return `<img src="${esc_url(src[0])}" width="${w}" height="${h}" alt="${esc_attr(store.name)} logo" loading="lazy" decoding="async" style="--k:${kuponmat_logo_k(w, h)}" class="km-logo km-store-logo-fast">`;
   return `<img src="${esc_url(src[0])}" width="${w}" height="${h}" alt="${esc_attr(store.name)} logo" fetchpriority="high" decoding="async" data-no-lazy="1" style="--k:${kuponmat_logo_k(w, h)}" class="km-logo km-store-logo-fast skip-lazy">`;
 }
 export function kuponmat_get_store_logo_simple(imageId: number | string, alt: string, size = 'kuponmat-store-logo', cls = 'km-store-logo-simple'): string {
