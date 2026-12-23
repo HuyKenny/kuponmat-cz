@@ -6,7 +6,7 @@
    in the Sheet after the WP export (23. 12. 2026 ~11:00).
    Reports every post/term/option the importer changed, field by field.
 2. Spot-checks N stores (default 30, spread over the six imports) of the importer output against
-   - the WP HTML snapshot (default: /home/kenny/ai/tmp/km-cz-migrace/snapshot, meta.jsonl + html/<sha1>.html.gz):
+   - the WP HTML snapshot (default: ~/ai/tmp/km-cz-migrace/snapshot, meta.jsonl + html/<sha1>.html.gz):
      active coupon set, expiry (data-expire-ts), ctype (badge), code (partial-code = last 3 chars) and ordering
      (src/wp/coupons.ts mainTaxQuery: not expired first, _km_disc_rank DESC, expire ASC, date DESC, ID DESC;
      the store template splits that list into topic groups, so each group must be an ordered subsequence)
@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 from import_sheet import discount_info  # noqa: E402
 DATA = ROOT / "data"
-SNAP = Path("/home/kenny/ai/tmp/km-cz-migrace/snapshot")
+SNAP = Path(__file__).resolve().parents[3] / "tmp/km-cz-migrace/snapshot"
 NO_EXPIRY = 99999999999
 SNAPSHOT_NOW = 1798023600  # 2026-12-23 11:00 UTC, when the snapshot pages were fetched (11:00-12:23 CET)
 STORE_PER_PAGE = 30

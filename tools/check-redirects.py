@@ -22,7 +22,7 @@ import argparse, json, re, sys
 from pathlib import Path
 from urllib.parse import unquote
 
-SNAP = Path('/home/kenny/ai/tmp/km-cz-migrace/snapshot')
+SNAP = Path(__file__).resolve().parents[3] / 'tmp/km-cz-migrace/snapshot'
 SITE = 'https://kuponmat.cz'
 JS_PREFIX = re.compile(r'^/(shop|kupony|kupon|coupon|coupon-store|coupon-category|letak|produkt|zbozi-vyprodej|pece-o-plet|leto|poznavaci-zajezdy|kempy|dovolena)(/|$)')
 

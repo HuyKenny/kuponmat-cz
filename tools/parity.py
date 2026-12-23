@@ -11,7 +11,7 @@ Known volatile bits are normalised: media host, ?ver=, WP Rocket lazyload attrib
 import argparse, collections, difflib, gzip, html, json, re, sys
 from pathlib import Path
 
-SNAP = Path('/home/kenny/ai/tmp/km-cz-migrace/snapshot')
+SNAP = Path(__file__).resolve().parents[3] / 'tmp/km-cz-migrace/snapshot'
 
 
 def load_snapshot(d):

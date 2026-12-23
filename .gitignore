@@ -7,3 +7,5 @@ dist/
 dist-*/
 .km-gen/
 __pycache__/
+.akce/
+tools/parity-report.json

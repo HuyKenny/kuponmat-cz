@@ -52,7 +52,10 @@ class DB {
     for (const type of ['coupon', 'km_letak', 'post', 'page', 'nav_menu_item', 'wp_block']) {
       const rows = jsonl<Post>(`posts-${type}.jsonl`);
       this.postsByType.set(type, rows);
+      const now = Number(process.env.KM_NOW_TS || 0) || Math.floor(Date.now() / 1000);
       for (const p of rows) {
+        // WP cron publishes scheduled posts at post_date_gmt; the static build does it at the first build after that
+        if (p.status === 'future' && (p as any).date_gmt && Date.parse(String((p as any).date_gmt).replace(' ', 'T') + 'Z') / 1000 <= now) p.status = 'publish';
         this.posts.push(p); this.postById.set(p.id, p);
         const k = `${type}:${p.slug}`;
         if (!this.postBySlug.has(k) || p.status === 'publish') this.postBySlug.set(k, p);

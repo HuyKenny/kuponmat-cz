@@ -4,10 +4,10 @@ Goal: every live URL renders the same HTML (same SEO head, same markup/classes, 
 Plan: `~/.claude/plans/jsi-senior-web-desgner-mutable-crystal.md`.
 
 ## Sources of truth
-- PHP theme being ported: `/home/kenny/ai/weby/kuponmat/redesign-v2/couponis-child/` (functions.php, includes/*, templates).
-- Parent theme + Couponis plugin PHP (read-only copies): `/home/kenny/ai/tmp/km-cz-migrace/parent/` (couponis, couponis-demo, couponis-import).
-- Live snapshot (reference HTML, 23. 12. 2026): `/home/kenny/ai/tmp/km-cz-migrace/snapshot/` — `meta.jsonl` (path, status, location, head meta) + `html/<sha1>.html.gz`.
-- Live coupon modal samples (admin-ajax show_code): `/home/kenny/ai/tmp/km-cz-migrace/modal-samples/`.
+- PHP theme being ported: `~/ai/weby/kuponmat/redesign-v2/couponis-child/` (functions.php, includes/*, templates).
+- Parent theme + Couponis plugin PHP (read-only copies): `~/ai/tmp/km-cz-migrace/parent/` (couponis, couponis-demo, couponis-import).
+- Live snapshot (reference HTML, 23. 12. 2026): `~/ai/tmp/km-cz-migrace/snapshot/` — `meta.jsonl` (path, status, location, head meta) + `html/<sha1>.html.gz`.
+- Live coupon modal samples (admin-ajax show_code): `~/ai/tmp/km-cz-migrace/modal-samples/`.
 - Data = WP database export: `data/*.jsonl` (seeded by `pipeline/seed_from_export.py`, later updated by the import pipeline).
 
 ## Code layout

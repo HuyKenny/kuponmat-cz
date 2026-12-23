@@ -190,6 +190,11 @@
             }
         }
         if ((m = path.match(/^letak(?:\/([^/]+))?(?:\/.*)?$/))) { return letakChain(m[1] || '') || '/letaky/'; }
+        // kuponmat-akce .htaccess (22. 12. 2026): dropped /akce/<a>/<b>/ → /akce/<a>/, /akce/<a>/ → /akce/ (files untouched)
+        if (/^akce\//.test(path) && !/\.[a-z0-9]{2,5}$/i.test(path)) {
+            if ((m = path.match(/^akce\/(.+)\/[^/]+$/))) { return '/akce/' + m[1] + '/'; }
+            return '/akce/';
+        }
         var target = '';
         if ((m = path.match(/^shop\/([^/]+)\/page\/\d+$/))) {
             if (storeUrl(m[1])) { return storeUrl(m[1]); }
