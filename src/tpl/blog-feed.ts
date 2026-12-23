@@ -2,7 +2,7 @@
 import { get_option, get_permalink, html_entity_decode, uploadUrl, SITE, esc_html } from '../wp/wp';
 import { km_get_the_title } from './store-helpers';
 import { rendered } from './rankmath';
-import { authorPerson, postCategory, publishedPosts } from './blog-helpers';
+import { authorPerson, postCategory, publishedPosts, rmLinkAttributes } from './blog-helpers';
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -63,7 +63,7 @@ export function rssFeed(): string {
 		<guid isPermaLink="false">${url}</guid>
 
 					<description>${cdata(r?.excerpt ?? '')}</description>
-										<content:encoded>${cdata(r?.html ?? '')}</content:encoded>
+										<content:encoded>${cdata(rmLinkAttributes(r?.html ?? ''))}</content:encoded>
 					
 					<wfw:commentRss>${url}feed/</wfw:commentRss>
 			<slash:comments>0</slash:comments>

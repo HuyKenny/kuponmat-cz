@@ -105,12 +105,12 @@ export function kuponmat_coupon_is_expired(p: Post): boolean {
   const e = expireOf(p);
   return e > 0 && e < NO_EXPIRY && e < Number(current_time('timestamp'));
 }
-/** Published coupons, post_date DESC (ID DESC on ties). */
+/** Published coupons, post_date DESC (equal post_date: ID ASC, which matched the live lists). */
 let _byDate: Post[] | null = null;
 export function couponsByDate(): Post[] {
   if (!_byDate) {
     _byDate = (db().postsByType.get('coupon') || []).filter((p) => p.status === 'publish')
-      .sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1));
+      .sort((a, b) => (a.date === b.date ? a.id - b.id : a.date < b.date ? 1 : -1));
   }
   return _byDate;
 }
@@ -342,8 +342,8 @@ export function kuponmat_v2_recently_expired_ids(termId: number, limit = 6): num
     const e = parseFloat(String(p.cdata.expire ?? '')) || 0;
     if (e > now - 14 * DAY && e <= now) rows.push(p);
   }
-  // ORDER BY cd.expire+0 DESC LIMIT 60 (ties come out ID DESC on the live server, checked against the snapshot)
-  rows.sort((a, b) => (parseFloat(String(b.cdata!.expire)) - parseFloat(String(a.cdata!.expire))) || b.id - a.id);
+  // ORDER BY cd.expire+0 DESC LIMIT 60: MySQL tie order is undefined (priority-queue filesort); ID ASC matches most snapshot pages
+  rows.sort((a, b) => (parseFloat(String(b.cdata!.expire)) - parseFloat(String(a.cdata!.expire))) || a.id - b.id);
   const ids: number[] = []; const seen = new Set<string>();
   for (const p of rows.slice(0, 60)) {
     const t = p.title.trim().toLocaleLowerCase('cs');

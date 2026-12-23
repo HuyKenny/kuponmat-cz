@@ -16,6 +16,7 @@ import {
   km_letak_title_single, km_letak_title_tax, km_letak_vyska, letakObchod, letakyPublished, km_letak_obchod_vypnuty,
 } from './letak-helpers';
 import { authorPerson, collectionPageGraph, ROBOTS_NOINDEX } from './blog-helpers';
+import { kuponmat_hreflang } from './hub-common';
 
 type Rendered = { ctx: PageCtx; main: string };
 const THEME_CLASSES = 'wp-theme-couponis wp-child-theme-couponis-child';
@@ -254,7 +255,7 @@ export function renderLetakyObchod(obchod: Term, paged = 1): Rendered {
       title: esc_html(title), description: km_letak_description_tax(obchod), canonical: url, ogType: 'article',
       prev: paged > 1 ? (paged === 2 ? base : `${base}page/${paged - 1}/`) : undefined,
       next: paged < pages ? `${base}page/${paged + 1}/` : undefined,
-      jsonld: collectionPageGraph(url, title),
+      jsonld: collectionPageGraph(url, title), hreflang: kuponmat_hreflang(new URL(url).pathname),
     },
     bodyClass: `archive${paged > 1 ? ' paged' : ''} tax-${KM_LETAK_TAX} term-${obchod.slug} term-${obchod.id}${paged > 1 ? ` paged-${paged}` : ''} ${THEME_CLASSES}`,
     pageMeta: { type: 'other', slug: '' }, url,

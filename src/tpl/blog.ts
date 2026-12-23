@@ -9,7 +9,7 @@ import { paginate_links_array, pagedUrl } from './hub-common';
 import { rendered, rmPostDescription, rmPostRobots, rmPostTitle } from './rankmath';
 import {
   BLOG_PER_PAGE, THEME_CLASSES, authorPerson, blogCategories, categoryLink, collectionPageGraph, postCategory, postsInCategory, publishedPosts,
-  rmReadingMinutes, the_post_thumbnail, themeReadingMinutes, thumbId,
+  rmLinkAttributes, rmReadingMinutes, the_post_thumbnail, themeReadingMinutes, thumbId,
 } from './blog-helpers';
 
 type Rendered = { ctx: PageCtx; main: string };
@@ -26,7 +26,7 @@ export function renderPost(p: Post): Rendered {
   const url = get_permalink(p);
   const title = km_get_the_title(p);
   const cat = postCategory(p);
-  const content = rendered(p.id)?.html ?? '';
+  const content = rmLinkAttributes(rendered(p.id)?.html ?? '');
   const feature = the_post_thumbnail(p, 'large', { fetchpriority: 'high' });
   const related = publishedPosts().filter((x) => x.id !== p.id).slice(0, 3);
 

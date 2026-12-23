@@ -29,20 +29,18 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 
 /* ------------------------------------------------------------------ data */
 /** Coupons the search can return (published, expire >= now local); expiry is re-checked in the browser. */
+let _searchable: Post[] | null = null;
 function searchableCoupons(): Post[] {
-  return (db().postsByType.get('coupon') || []).filter((p) => p.status === 'publish' && notExpiredLocal(p));
+  return (_searchable ??= (db().postsByType.get('coupon') || []).filter((p) => p.status === 'publish' && notExpiredLocal(p)));
 }
 const discRank = (p: Post) => {
   const m = get_post_meta(p.id, '_km_disc_rank');
   return m !== '' && m != null ? Math.trunc(Number(m)) || 0 : kuponmat_v2_disc_rank(p);
 };
 
-/** /km-data/hledani/index.json: s = stores [folded name, folded slug, display name, url, count, logo html], c = coupons [id, rank, expire, folded text]. */
+/** /km-data/hledani/index.json: s = stores [folded name, folded slug, display name, url, count, term id], c = coupons [id, rank, expire, folded text]. */
 export function searchIndex(): { s: unknown[]; c: unknown[]; n: number } {
-  const stores = db().terms.filter((t) => t.tax === 'coupon-store' && t.count > 0)
-    .sort((a, b) => fold(a.name).localeCompare(fold(b.name)) || a.id - b.id)
-    .map((t: Term) => [fold(html_entity_decode(t.name)), fold(t.slug), kuponmat_store_display_name(t) || t.name, get_term_link(t), t.count,
-      kuponmat_get_store_image(t.id, 'kuponmat-store-logo')]);
+  const stores = storeTerms().map((t: Term) => [fold(html_entity_decode(t.name)), fold(t.slug), kuponmat_store_display_name(t) || t.name, get_term_link(t), t.count, t.id]);
   const coupons = searchableCoupons()
     .map((p) => ({ p, r: discRank(p), e: Number(p.cdata?.expire) || 0 }))
     .sort((a, b) => b.r - a.r || a.e - b.e || a.p.id - b.p.id)
@@ -50,10 +48,20 @@ export function searchIndex(): { s: unknown[]; c: unknown[]; n: number } {
       .join('\n').replace(/\s+/g, ' '))]);
   return { s: stores, c: coupons, n: SEARCH_SHARDS };
 }
-/** /km-data/hledani/<n>.json: { id: coupon-list-item HTML } with the request URI as REQ_PLACEHOLDER. */
+let _stores: Term[] | null = null;
+/** get_terms(coupon-store, hide_empty) ordered by name (utf8mb4_unicode_ci ≈ folded compare). */
+function storeTerms(): Term[] {
+  return (_stores ??= db().terms.filter((t) => t.tax === 'coupon-store' && t.count > 0)
+    .sort((a, b) => fold(a.name).localeCompare(fold(b.name)) || a.id - b.id));
+}
+/**
+ * /km-data/hledani/<n>.json: { "<coupon id>": coupon-list-item HTML (request URI as REQ_PLACEHOLDER),
+ * "s<term id>": store logo HTML } for ids ≡ n (mod SEARCH_SHARDS).
+ */
 export function searchShard(n: number): Record<string, string> {
   const out: Record<string, string> = {};
   for (const p of searchableCoupons()) if (p.id % SEARCH_SHARDS === n) out[p.id] = renderCouponListItem(p, { isStoreTax: false, requestUri: REQ_PLACEHOLDER });
+  for (const t of storeTerms()) if (t.id % SEARCH_SHARDS === n) { const img = kuponmat_get_store_image(t.id, 'kuponmat-store-logo'); if (img) out[`s${t.id}`] = img; }
   return out;
 }
 
@@ -71,14 +79,14 @@ fetch(base+'hledani/index.json').then(function(r){return r.json();}).then(functi
  var stores=d.s.filter(function(s){return s[0].indexOf(f)>-1||s[1].indexOf(f)>-1;}).slice(0,10);
  var words=f.split(' ').filter(function(w){return w&&!(w.length===1&&/^[a-z-]$/.test(w));});
  var ids=d.c.filter(function(c){if(c[2]<now)return false;for(var i=0;i<words.length;i++){if(c[3].indexOf(words[i])<0)return false;}return true;}).slice(0,20).map(function(c){return c[0];});
- var need={};ids.forEach(function(id){need[id%d.n]=1;});
+ var need={};ids.forEach(function(id){need[id%d.n]=1;});stores.forEach(function(st){need[st[5]%d.n]=1;});
  return Promise.all(Object.keys(need).map(function(n){return fetch(base+'hledani/'+n+'.json').then(function(r){return r.json();});})).then(function(sh){
   var items={};sh.forEach(function(o){for(var k in o)items[k]=o[k];});
   var req=esc(location.pathname+location.search);
   var h='\\n\\n            ';
   if(stores.length){
    h+='\\n                            <div class="km-section-header" style="margin-top:8px;">\\n                    <h2>Obchody</h2>\\n                </div>\\n                <div class="km-store-grid" style="margin-bottom:36px;">\\n';
-   stores.forEach(function(s){h+='                                        <a href="'+esc(s[3])+'" class="km-store-card">\\n                        '+(s[5]||'<span class="km-store-initial">'+esc(Array.from(s[2])[0]||'')+'</span>')+'                        <div>\\n                            <div class="store-name">'+esc(s[2])+'</div>\\n                            <div class="store-count">'+s[4]+' kup\\u00f3n\\u016f</div>\\n                        </div>\\n                    </a>\\n';});
+   stores.forEach(function(s){h+='                                        <a href="'+esc(s[3])+'" class="km-store-card">\\n                        '+(items['s'+s[5]]||'<span class="km-store-initial">'+esc(Array.from(s[2])[0]||'')+'</span>')+'                        <div>\\n                            <div class="store-name">'+esc(s[2])+'</div>\\n                            <div class="store-count">'+s[4]+' kup\\u00f3n\\u016f</div>\\n                        </div>\\n                    </a>\\n';});
    h+='                                    </div>\\n                ';
   }
   h+='\\n                ';

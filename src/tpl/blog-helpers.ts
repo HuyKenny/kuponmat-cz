@@ -88,3 +88,22 @@ export function blogRedirects(): [string, string, number][] {
 }
 
 export const decodedTitle = (p: Post) => html_entity_decode(p.title);
+
+/**
+ * Rank Math Link_Attributes on the_content (option new_window_external_links = on): external <a> without a
+ * target get target="_blank" (appended) and "noopener" in rel. rendered.jsonl was exported without this filter.
+ */
+export function rmLinkAttributes(html: string): string {
+  return html.replace(/<a\s[^>]+>/g, (tag) => {
+    const attrs: [string, string][] = [];
+    for (const m of tag.slice(2, -1).matchAll(/([^\s=]+)\s*=\s*(["'])(.*?)\2/gs)) attrs.push([m[1], m[3]]);
+    const get = (k: string) => attrs.find(([n]) => n.toLowerCase() === k);
+    const href = get('href')?.[1] ?? '';
+    const host = href.match(/^(?:https?:)?\/\/([^/:?#]+)/i)?.[1]?.toLowerCase();
+    if (!host || host === 'kuponmat.cz' || host === 'www.kuponmat.cz' || get('target')) return tag;
+    attrs.push(['target', '_blank']);
+    const rel = get('rel');
+    if (rel) { if (!/\bnoopener\b/.test(rel[1])) rel[1] = `${rel[1]} noopener`.trim(); } else attrs.push(['rel', 'noopener']);
+    return '<a' + attrs.map(([k, v]) => ` ${k}="${v}"`).join('') + '>';
+  });
+}

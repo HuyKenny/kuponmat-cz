@@ -98,7 +98,7 @@ def text_lines(b):
             if hm:
                 out.append('A ' + norm_url(hm.group(1)))
         elif tag == 'img':
-            sm = re.search(r'(?:data-lazy-src|src)="([^"]*)"', attrs)
+            sm = re.search(r'data-lazy-src="([^"]*)"', attrs) or re.search(r'\bsrc="([^"]*)"', attrs)
             if sm and not sm.group(1).startswith('data:'):
                 out.append('I ' + norm_url(sm.group(1)))
         elif tag in ('section', 'h1', 'h2', 'h3'):
