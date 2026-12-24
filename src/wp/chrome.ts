@@ -93,10 +93,10 @@ export function renderHead(c: PageCtx): string {
   ];
   if (s.rss) H.push(`<link rel="alternate" type="application/rss+xml" title="${esc_attr(s.rss.title)}" href="${esc_url(s.rss.href)}" />`);
   if (s.ogImage) H.push(`<meta property="og:image" content="${esc_url(s.ogImage)}">`);
-  // includes/hreflang-sk.php prints sister-site URLs as https&#58;// (colon entity); own URLs stay plain
+  // WP printed sister-site URLs as https&#58;// (a WP Rocket workaround); a static host needs no workaround -> plain URLs
   for (const [lang, href] of s.hreflang ?? []) {
     const u = esc_url(href);
-    H.push(`<link rel="alternate" hreflang="${lang}" href="${u.startsWith(SITE) ? u : u.replace(/^https:\/\//, 'https&#58;//')}" />`);
+    H.push(`<link rel="alternate" hreflang="${lang}" href="${u}" />`);
   }
   H.push(_styles.trim());
   H.push(`<link rel="stylesheet" id="couponis-parent-css" href="${PARENT}/style.css?ver=${ASSET_VER}" media="print" data-km-late="1">`);

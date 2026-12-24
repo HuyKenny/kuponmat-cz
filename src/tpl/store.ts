@@ -477,7 +477,15 @@ export function renderStore(rawTerm: Term, paged = 1): { ctx: PageCtx; main: str
   const lastSync = String(get_option('km_expiry_last_sync', '') || '');
   const syncTs = lastSync ? Date.parse(lastSync.replace(' ', 'T') + 'Z') / 1000 : 0;
   const cp: Record<string, any> = { '@type': 'CollectionPage', '@id': `${base}#webpage`, url: base, name: title, isPartOf: { '@id': `${SITE}/#website` }, inLanguage: 'cs' };
-  if (syncTs) cp.dateModified = new Date(syncTs * 1000).toISOString().replace(/\.\d{3}Z$/, '+00:00');
+  // dateModified = last real change of THIS store (newest coupon modified_gmt or the code-hunt check _km_overeno),
+  // not the global expiry sync, which stamped every store page with the same minute (24. 12. 2026 audit)
+  let ownTs = overTs;
+  for (const p of all) {
+    const t = p.modified_gmt ? Date.parse(String(p.modified_gmt).replace(' ', 'T') + 'Z') / 1000 : 0;
+    if (t > ownTs) ownTs = t;
+  }
+  const modTs = ownTs ? (syncTs ? Math.min(ownTs, syncTs) : ownTs) : syncTs;
+  if (modTs) cp.dateModified = new Date(modTs * 1000).toISOString().replace(/\.\d{3}Z$/, '+00:00');
   const img = Number(storeImage || 0);
   const ogImage = img ? wp_get_attachment_image_src(img, 'full')?.[0] ?? '' : '';
   const ctx: PageCtx = {

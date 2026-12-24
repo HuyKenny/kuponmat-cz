@@ -22,7 +22,10 @@ export function rmReplace(tpl: string, vars: Record<string, string> = {}): strin
 /** Rank Math post title: meta rank_math_title or post-type default (pt_<type>_title). */
 export function rmPostTitle(p: Post): string {
   const t = String(p.meta.rank_math_title ?? '').trim() || String(rmOpt(`pt_${p.type}_title`, '%title% %sep% %sitename%'));
-  return rmReplace(t, { title: html_entity_decode(p.title), excerpt: rmExcerpt(p) });
+  const out = rmReplace(t, { title: html_entity_decode(p.title), excerpt: rmExcerpt(p) });
+  // long article titles: drop the brand tail so Google shows the whole headline (24. 12. 2026 audit, 42 titles > 65 chars)
+  const tail = ` ${SEP()} KupónMat`;
+  return mb_strlen(out) > 65 && out.endsWith(tail) ? out.slice(0, -tail.length) : out;
 }
 /** %excerpt% = post excerpt or auto-trimmed content (≈ Rank Math Paper::get_excerpt, 160 chars). */
 export function rmExcerpt(p: Post): string {

@@ -145,7 +145,8 @@ function categoryDescription(t: Term): string {
   const own = String(t.meta?.rank_math_description ?? '').trim() || t.description.trim();
   if (own) return own;
   if (t.slug === 'blog' || t.id === 607) return 'Blog KuponMat.cz přináší tipy k online nákupům, slevovým kódům, výběru obchodů a chytrému využívání aktuálních nabídek.';
-  return '';
+  const name = html_entity_decode(t.name);
+  return `${name} od KupónMatu: praktické rady, jak nakupovat online levněji, správně použít slevový kód a nenaletět na falešné slevy.`;
 }
 
 export function renderCategory(t: Term, paged = 1): Rendered {

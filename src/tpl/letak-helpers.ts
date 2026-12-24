@@ -159,9 +159,16 @@ const mbLen = (s: string) => [...s].length;
 export function km_letak_title_hub(): string {
   return 'Akční letáky tento týden — Lidl, Kaufland, Albert online | KupónMat';
 }
+/** Second flyer of a chain starting the same day (slug `…-1-12-2026-2`: a catalogue next to the weekly flyer) — the
+ *  page count tells the two apart in title/description, which were identical (24. 12. 2026 audit). */
+function km_letak_rozliseni(p: Post): string {
+  if (!/-\d{4}-\d+$/.test(p.slug)) return '';
+  const stran = Math.trunc(Number(get_post_meta(p.id, 'km_letak_stran')) || 0);
+  return stran ? ` (${stran} ${kuponmat_cs_plural(stran, 'strana', 'strany', 'stran')})` : ' (další leták)';
+}
 export function km_letak_title_single(p: Post): string {
   const od = km_letak_od(p.id), d = km_letak_do(p.id);
-  const nazev = get_the_title(p);
+  const nazev = get_the_title(p) + km_letak_rozliseni(p);
   if (od && d) return `${nazev} od ${km_letak_dm(od)} do ${km_letak_dm(d)} | KupónMat`;
   return `${nazev} | KupónMat`;
 }
@@ -188,7 +195,7 @@ export function km_letak_description_single(p: Post): string {
   const od = km_letak_od(p.id), d = km_letak_do(p.id);
   const stran = Math.trunc(Number(get_post_meta(p.id, 'km_letak_stran')) || 0);
   if (od && d) {
-    return `Prohlédněte si ${get_the_title(p)} s platností ${km_letak_dm(od)} – ${km_letak_dm(d)} online. `
+    return `Prohlédněte si ${get_the_title(p)}${km_letak_rozliseni(p)} s platností ${km_letak_dm(od)} – ${km_letak_dm(d)} online. `
       + `${stran ? `${stran} ${kuponmat_cs_plural(stran, 'list', 'listy', 'listů')} akčních nabídek` : 'Všechny akční nabídky'} přehledně na jednom místě.`;
   }
   return '';

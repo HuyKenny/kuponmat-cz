@@ -249,10 +249,12 @@ export function renderLetakyObchod(obchod: Term, paged = 1): Rendered {
 </main>
 `;
   const pages = Math.max(1, Math.ceil(obchod.count / LETAK_TAX_PER_PAGE));
-  const title = km_letak_title_tax(obchod);
+  // page ≥ 2 of the chain archive: own title/description (they were copies of page 1, 24. 12. 2026 audit)
+  const strana = paged > 1 ? ` – strana ${paged}` : '';
+  const title = paged > 1 ? km_letak_title_tax(obchod).replace(/ \| KupónMat$/, '') + strana : km_letak_title_tax(obchod);
   const ctx: PageCtx = {
     seo: {
-      title: esc_html(title), description: km_letak_description_tax(obchod), canonical: url, ogType: 'article',
+      title: esc_html(title), description: paged > 1 ? `Archiv letáků ${obchod.name}${strana}: starší akční letáky online, bez stahování.` : km_letak_description_tax(obchod), canonical: url, ogType: 'article',
       prev: paged > 1 ? (paged === 2 ? base : `${base}page/${paged - 1}/`) : undefined,
       next: paged < pages ? `${base}page/${paged + 1}/` : undefined,
       jsonld: collectionPageGraph(url, title), hreflang: kuponmat_hreflang(new URL(url).pathname),
