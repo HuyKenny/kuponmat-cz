@@ -4401,6 +4401,16 @@ img.km-logo {
   margin: 0 0 10px;
   padding-left: 18px;
   font-size: 14px;
+  list-style: disc;
+}
+.km-howto .km-howto-notes li {
+  display: list-item;
+  counter-increment: none;
+  margin: 0 0 4px;
+}
+.km-howto .km-howto-notes li::before {
+  content: none;
+  display: none;
 }
 .km-howto-checked {
   margin: 0;
