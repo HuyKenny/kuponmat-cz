@@ -4389,13 +4389,13 @@ img.km-logo {
   margin: 0 0 12px;
 }
 .km-howto--shot ol li {
-  display: block;
+  display: flex;
+  gap: 10px;
   margin: 0 0 10px;
-  padding-left: 30px;
-  text-indent: -30px;
 }
 .km-howto--shot ol li::before {
-  margin: 0 10px 0 0;
+  flex: 0 0 20px;
+  margin: 2px 0 0;
 }
 .km-howto-notes {
   margin: 0 0 10px;
