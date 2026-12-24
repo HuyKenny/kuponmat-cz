@@ -548,7 +548,10 @@ export function km_howto_section(h: Howto, display: string): string {
   o += '                <div class="km-howto-text">\n';
   if (h.steps?.length) o += '                    <ol>\n' + h.steps.map((x) => `                        <li>${esc_html(x)}</li>\n`).join('') + '                    </ol>\n';
   if (h.notes?.length) o += '                    <ul class="km-howto-notes">\n' + h.notes.map((x) => `                        <li>${esc_html(x)}</li>\n`).join('') + '                    </ul>\n';
-  o += `                    <p class="km-howto-checked">Postup jsme ověřili přímo v košíku ${esc_html(display)} ${when}.</p>
+  o += h.img?.src
+    ? `                    <p class="km-howto-checked">Postup jsme ověřili přímo v košíku ${esc_html(display)} ${when}.</p>`
+    : `                    <p class="km-howto-checked">Postup podle ${h.source ? `<a href="${esc_url(h.source)}" rel="nofollow noopener" target="_blank">nápovědy ${esc_html(display)}</a>` : `nápovědy ${esc_html(display)}`}, stav k ${when}.</p>`;
+  o += `
                 </div>
             </div>
         </section>
