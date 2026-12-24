@@ -469,7 +469,7 @@ export function kuponmat_store_rich_content(store: Term): string {
     html += '<h2>' + fmt('Jak nabídku %s využít', name) + '</h2>';
     html += '<p>' + pick(['Vyberte nabídku výše a pokračujte přes ověřený odkaz k poskytovateli; je-li součástí kód, zadejte ho při sjednání.', 'Pokračujte přes ověřený odkaz přímo k poskytovateli — případný kód uplatníte při registraci nebo sjednání.', 'Klikněte na nabídku a dokončete sjednání u poskytovatele; kód, pokud u akce je, vložíte v průběhu.'])
       + ' ' + pick2(['Rozsah, dobu platnosti a případné poplatky si před podpisem ověřte přímo u poskytovatele.', 'Konkrétní podmínky a poplatky se u jednotlivých tarifů liší — ověřte si je před sjednáním.', 'Než nabídku potvrdíte, zkontrolujte si podmínky a platnost přímo u poskytovatele.']) + '</p>';
-  } else if (codes > 0) {
+  } else if (codes > 0 && !get_term_meta(store.id, 'km_howto')) {   // stores with the screenshot guide have their own section
     html += '<h2>' + fmt('Jak uplatnit slevový kód %s', name) + '</h2>';
     const where = domain !== '' ? esc_html(domain) : '';
     const step1 = where !== ''

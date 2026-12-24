@@ -2,7 +2,7 @@
  * /shop/<slug>/ and /shop/<slug>/page/N/ = taxonomy-coupon-store.php (+ SEO filters from functions.php,
  * includes/store-content.php, hreflang-sk.php, bf-status.php). Output mirrors the PHP echo whitespace.
  */
-import { db, type Post, type Term } from '../wp/db';
+import { db, dataJson, type Post, type Term } from '../wp/db';
 import {
   SITE, esc_attr, esc_html, esc_url, get_option, get_term_link, get_term_meta, html_entity_decode, mb_strlen, mb_substr, number_format,
   time, wp_get_attachment_image_src, wp_strip_all_tags, current_time,
@@ -361,7 +361,10 @@ export function renderStore(rawTerm: Term, paged = 1): { ctx: PageCtx; main: str
   if (pagination) m += '            <div class="km-pagination">' + pagination + '</div>\n        ';
   m += '\n        ';
   m += '        ';
-  if (posts.length && !isCasino && codes > 0) {
+  const howto = !isCasino ? km_howto_data(store) : null;
+  if (howto) {
+    m += km_howto_section(howto, display);
+  } else if (posts.length && !isCasino && codes > 0) {
     m += `        <div class="km-howto">
             <strong>Jak kód uplatnit:</strong>
             <ol>
@@ -507,4 +510,48 @@ export function renderStore(rawTerm: Term, paged = 1): { ctx: PageCtx; main: str
   };
   void post_terms;
   return { ctx, main: m };
+}
+
+/* ---------------------------------------------------------------- "kam vložit slevový kód" (24. 12. 2026)
+ * term meta km_howto (scripts/kuponmat/km-howto-upload.py): a real screenshot of the shop's cart with the code field
+ * highlighted + the field's real name and the store's own conditions. Only for checked stores (never the experiment
+ * control group - the build asserts it). */
+interface Howto { checked: string; field_label?: string; where?: string; img?: { src: string; w: number; h: number };
+  steps?: string[]; notes?: string[]; source?: string }
+let _ctl: Set<string> | null = null;
+export function km_howto_data(store: Term): Howto | null {
+  const raw = get_term_meta(store.id, 'km_howto');
+  if (!raw) return null;
+  let h: Howto | null = null;
+  try { h = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+  if (!h || !h.checked || !(h.steps?.length || h.img)) return null;
+  _ctl ??= new Set(dataJson<{ control?: string[] }>('seo-test.json', {}).control ?? []);
+  if (_ctl.has(store.slug)) throw new Error(`km_howto on a control-group store ${store.slug} (experiment until 20. 1. 2027)`);
+  return h;
+}
+export function km_howto_section(h: Howto, display: string): string {
+  const d = new Date(h.checked + 'T12:00:00Z');
+  const when = `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`;
+  const field = h.field_label ? `„${h.field_label}“` : 'pro slevový kód';
+  let o = `        <section class="km-howto km-howto--shot" id="jak-uplatnit-kod">
+            <h2>Jak uplatnit slevový kód ${esc_html(display)} – kam ho vložit</h2>
+            <div class="km-howto-body">
+`;
+  if (h.img?.src) {
+    o += `                <figure class="km-howto-figure">
+                    <img src="${esc_url(h.img.src)}" width="${Math.round(h.img.w / 2)}" height="${Math.round(h.img.h / 2)}" loading="lazy" decoding="async"
+                         alt="${esc_attr(`Kam vložit slevový kód na ${display}: pole ${field}${h.where ? ' ' + h.where : ''}`)}">
+                    <figcaption>Košík ${esc_html(display)}, pole ${esc_html(field)} je zvýrazněné. Snímek pořízen ${when}.</figcaption>
+                </figure>
+`;
+  }
+  o += '                <div class="km-howto-text">\n';
+  if (h.steps?.length) o += '                    <ol>\n' + h.steps.map((x) => `                        <li>${esc_html(x)}</li>\n`).join('') + '                    </ol>\n';
+  if (h.notes?.length) o += '                    <ul class="km-howto-notes">\n' + h.notes.map((x) => `                        <li>${esc_html(x)}</li>\n`).join('') + '                    </ul>\n';
+  o += `                    <p class="km-howto-checked">Postup jsme ověřili přímo v košíku ${esc_html(display)} ${when}.</p>
+                </div>
+            </div>
+        </section>
+        `;
+  return o;
 }

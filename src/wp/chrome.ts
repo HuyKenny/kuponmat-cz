@@ -13,7 +13,7 @@ const readStatic = (f: string) => fs.readFileSync(path.join(STATIC_DIR, f), 'utf
 const THEME = `${SITE}/wp-content/themes/couponis-child`;
 const PARENT = `${SITE}/wp-content/themes/couponis`;
 /** Bump when theme assets change (cache-busting like WP's ?ver=filemtime). */
-export const ASSET_VER = process.env.KM_ASSET_VER || '20261223';
+export const ASSET_VER = process.env.KM_ASSET_VER || '20261224';
 
 export interface Seo {
   title: string;

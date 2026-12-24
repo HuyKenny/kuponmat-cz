@@ -4345,3 +4345,65 @@ img.km-logo {
 /* 19. 12. 2026: brand spelling people search („Známé také jako …“) under the store H1 */
 .km-store-alias { margin: 2px 0 6px; font-size: 14px; color: #5b6472; }
 .km-store-alias strong { color: inherit; font-weight: 600; }
+
+/* "kam vložit slevový kód" se screenshotem košíku (store.ts km_howto_section, 24. 12. 2026) */
+.km-howto--shot {
+  padding: 18px 20px;
+  border-style: solid;
+}
+.km-howto--shot h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  color: var(--ink);
+}
+.km-howto-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  align-items: flex-start;
+}
+.km-howto-figure {
+  flex: 0 1 300px;
+  margin: 0;
+}
+.km-howto-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+  background: #fff;
+}
+.km-howto-figure figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.km-howto-text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.km-howto--shot ol {
+  display: block;
+  margin: 0 0 12px;
+}
+.km-howto--shot ol li {
+  display: block;
+  margin: 0 0 10px;
+  padding-left: 30px;
+  text-indent: -30px;
+}
+.km-howto--shot ol li::before {
+  margin: 0 10px 0 0;
+}
+.km-howto-notes {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.km-howto-checked {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
