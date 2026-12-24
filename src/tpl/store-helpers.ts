@@ -232,7 +232,8 @@ export function displayTerm(t: Term | number | null): Term | null {
 /** data/seo-test.json (scripts/kuponmat/km-partneri-seo.py): partner stores that get the on-page package; the rest is the control group. */
 let _seoTest: Set<string> | null = null;
 export function km_seo_test(term: Term | null | undefined): boolean {
-  _seoTest ??= new Set(dataJson<{ test?: string[] }>('seo-test.json', {}).test ?? []);
+  // 'test' = experiment group (23. 12.), 'rollout' = P3 partners beyond position 20 (24. 12., pre/post); 'control' never
+  _seoTest ??= ((c) => new Set([...(c.test ?? []), ...(c.rollout ?? [])]))(dataJson<{ test?: string[]; rollout?: string[] }>('seo-test.json', {}));
   return !!term && _seoTest.has(term.slug);
 }
 /** Brand in the form people search it (data/seo-brand.json, from GSC queries): "About You", not "AboutYou.cz". Test stores only. */
