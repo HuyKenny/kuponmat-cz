@@ -1279,7 +1279,7 @@
 {"count":30,"description":"","id":1617,"meta":{"km_lo_adapter":"albert","km_lo_web":"https://www.albert.cz/"},"name":"Albert","parent":0,"slug":"albert","tax":"km_letak_obchod","tt":1617}
 {"count":19,"description":"","id":1618,"meta":{"km_lo_adapter":"penny","km_lo_web":"https://www.penny.cz/"},"name":"Penny","parent":0,"slug":"penny","tax":"km_letak_obchod","tt":1618}
 {"count":47,"description":"","id":1619,"meta":{"km_lo_adapter":"lidl","km_lo_shop_term":"266","km_lo_web":"https://www.lidl.cz/"},"name":"Lidl","parent":0,"slug":"lidl","tax":"km_letak_obchod","tt":1619}
-{"count":22,"description":"","id":1621,"meta":{"km_lo_adapter":"kaufland","km_lo_shop_term":"1733","km_lo_web":"https://www.kaufland.cz/"},"name":"Kaufland","parent":0,"slug":"kaufland","tax":"km_letak_obchod","tt":1621}
+{"count":23,"description":"","id":1621,"meta":{"km_lo_adapter":"kaufland","km_lo_shop_term":"1733","km_lo_web":"https://www.kaufland.cz/"},"name":"Kaufland","parent":0,"slug":"kaufland","tax":"km_letak_obchod","tt":1621}
 {"count":27,"description":"","id":1622,"meta":{"km_lo_adapter":"tesco","km_lo_web":"https://www.itesco.cz/"},"name":"Tesco","parent":0,"slug":"tesco","tax":"km_letak_obchod","tt":1622}
 {"count":9,"description":"","id":1623,"meta":{"km_lo_adapter":"obi","km_lo_shop_term":"1204","km_lo_web":"https://www.obi.cz/"},"name":"OBI","parent":0,"slug":"obi","tax":"km_letak_obchod","tt":1623}
 {"count":2,"description":"","id":1624,"meta":{"km_store_bucket":"eshop","store_image":"22503","store_rich_description":"","store_url":"https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=4b0b1605&desturl=https%3A%2F%2Fwww.cigaretycajk.cz"},"name":"Cigaretycajk.cz","parent":0,"slug":"cigaretycajk-cz","tax":"coupon-store","tt":1624}
@@ -1397,7 +1397,7 @@
 {"count":26,"description":"","id":1741,"meta":{"km_lo_adapter":"billa","km_lo_web":"https://www.billa.cz/"},"name":"Billa","parent":0,"slug":"billa","tax":"km_letak_obchod","tt":1741}
 {"count":21,"description":"","id":1742,"meta":{"km_lo_adapter":"coop","km_lo_web":"https://www.coop.cz/"},"name":"Coop","parent":0,"slug":"coop","tax":"km_letak_obchod","tt":1742}
 {"count":3,"description":"","id":1743,"meta":{"km_lo_adapter":"dm","km_lo_web":"https://www.dm.cz/"},"name":"dm","parent":0,"slug":"dm","tax":"km_letak_obchod","tt":1743}
-{"count":11,"description":"","id":1744,"meta":{"km_lo_adapter":"globus","km_lo_web":"https://www.globus.cz/"},"name":"Globus","parent":0,"slug":"globus","tax":"km_letak_obchod","tt":1744}
+{"count":12,"description":"","id":1744,"meta":{"km_lo_adapter":"globus","km_lo_web":"https://www.globus.cz/"},"name":"Globus","parent":0,"slug":"globus","tax":"km_letak_obchod","tt":1744}
 {"count":13,"description":"","id":1745,"meta":{"km_lo_adapter":"hruska","km_lo_web":"https://mojehruska.cz/"},"name":"Hruška","parent":0,"slug":"hruska","tax":"km_letak_obchod","tt":1745}
 {"count":11,"description":"","id":1746,"meta":{"km_lo_adapter":"norma","km_lo_web":"https://www.norma-online.cz/"},"name":"Norma","parent":0,"slug":"norma","tax":"km_letak_obchod","tt":1746}
 {"count":28,"description":"","id":1747,"meta":{"km_lo_adapter":"jip","km_lo_web":"https://www.jip-potraviny.cz/"},"name":"JIP","parent":0,"slug":"jip","tax":"km_letak_obchod","tt":1747}
