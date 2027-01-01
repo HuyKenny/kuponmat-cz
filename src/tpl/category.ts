@@ -8,7 +8,7 @@ import { db, type Post, type Term } from '../wp/db';
 import type { PageCtx, Seo } from '../wp/chrome';
 import { ROBOTS_INDEX } from '../wp/chrome';
 import {
-  SITE, esc_html, esc_url, get_option, get_permalink, get_post, get_term, get_term_by, get_term_link, get_term_meta, mb_strlen, wp_strip_all_tags,
+  SITE, esc_html, esc_url, get_option, get_permalink, get_post, get_term, get_term_by, get_term_link, get_term_meta, mb_strlen, wp_strip_all_tags, current_time,
 } from '../wp/wp';
 import { kuponmat_cs_plural, kuponmat_v2_breadcrumbs } from '../wp/theme';
 import { COUPONS_PER_PAGE, mainTaxQuery, paginate } from '../wp/coupons';
@@ -254,6 +254,27 @@ export function renderCategory(cat: Term, page = 1): { ctx: PageCtx; main: strin
       h += `                <a href="${esc_url(get_term_link(t))}" class="km-cat-store-chip">${esc_html(kuponmat_store_mod_phrase(n + ' slevový kód', t.id))}</a>\n`;
     }
     h += '            </div>\n        </div>\n';
+  }
+  const p0raw = get_option<any>('km_p0_links', null);
+  const p0all: string[] = p0raw && typeof p0raw === 'object' && p0raw[cat.id] ? (Object.values(p0raw[cat.id]) as string[]) : [];
+  if (p0all.length) {
+    const shown = new Set([...topIds, ...cb.map((t) => t.id)]);
+    const day = Math.floor(Number(current_time('timestamp')) / 86400);
+    const n = Math.min(24, p0all.length);
+    const start = (day * n) % p0all.length;
+    const pick: Term[] = [];
+    for (const sl of [...p0all, ...p0all].slice(start, start + n)) {
+      const t = get_term_by('slug', sl, 'coupon-store');
+      if (t && t.count > 0 && !shown.has(t.id) && !pick.some((x) => x.id === t.id)) pick.push(t);
+    }
+    if (pick.length) {
+      h += `        <div class="km-cat-stores">
+            <h2>Další ověřené obchody: ${esc_html(cat.name)}</h2>
+            <div class="km-cat-stores-list">
+`;
+      for (const t of pick) h += `                <a href="${esc_url(get_term_link(t))}" class="km-cat-store-chip">${esc_html(kuponmat_store_mod_phrase((km_seo_test(t) ? kuponmat_store_query_name(t) : kuponmat_store_display_name(t)) + ' slevový kód', t.id))}</a>\n`;
+      h += '            </div>\n        </div>\n';
+    }
   }
   h += '\n        <div class="km-coupon-list">\n            ';
   if (posts.length) for (const p of posts) h += renderCouponListItem(p);

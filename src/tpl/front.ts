@@ -256,7 +256,7 @@ ${body}                            </div>
     }
     h += '        </div>\n    </section>\n    ';
   }
-  h += '\n    ' + kuponmat_crawl_push_html(12, 'Další ověřené obchody') + '\n\n    ';
+  h += '\n    ' + kuponmat_crawl_push_html(24, 'Další ověřené obchody') + '\n\n    ';
   const cats = kuponmat_get_popular_categories(40);
   if (cats.length) {
     h += `    <section class="km-section">
