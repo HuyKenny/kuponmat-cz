@@ -133,8 +133,8 @@ export function renderBlackFriday(p: Post): { ctx: PageCtx; main: string } {
             `;
   }
   h += `
-            ${km_bf_status_html()}
-            <p>Nakupujete o Black Friday už dárky? Projděte si <a href="${SITE}/vanocni-darky-${year}/">tipy na vánoční dárky ${year}</a> pro muže, ženy, děti i kolegy a přehled <a href="${SITE}/adventni-kalendare-${year}/">adventních kalendářů ${year}</a> s cenami z e-shopů.</p>
+            ${year === BF_STATUS.year ? km_bf_status_html() : ''}
+            <p>Nakupujete o Black Friday už dárky? Projděte si <a href="${SITE}/vanocni-darky-2026/">tipy na vánoční dárky</a> pro muže, ženy, děti i kolegy a přehled <a href="${SITE}/adventni-kalendare-2026/">adventních kalendářů</a> s cenami z e-shopů.</p>
             <p>Co se o Black Friday vyplatí kupovat a co nechat na <a href="${SITE}/povanocni-vyprodeje/">povánoční výprodeje</a>, shrnuje <a href="${SITE}/black-friday-co-se-vyplati-koupit/">přehled podle kategorií</a>. Tipy na dárek podle obdarovaného: <a href="${SITE}/darek-pro-muze/">pro muže</a>, <a href="${SITE}/darek-pro-zenu/">pro ženu</a>, <a href="${SITE}/darek-pro-maminku/">pro maminku</a>, <a href="${SITE}/darek-pro-tatu/">pro tátu</a>, <a href="${SITE}/darek-pro-kamaradku/">pro kamarádku</a> nebo <a href="${SITE}/darkovy-poukaz-jak-vybrat/">dárkový poukaz</a>.</p>
 
             <h2>Na co si dát pozor</h2>

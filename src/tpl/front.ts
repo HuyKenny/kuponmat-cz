@@ -269,7 +269,7 @@ ${body}                            </div>
                 <a class="km-cat-store-chip" href="${SITE}/doprava-zdarma/">Eshopy s dopravou zdarma</a>
                 <a class="km-cat-store-chip" href="${SITE}/akce/">Akce v letácích podle produktu</a>
                 <a class="km-cat-store-chip" href="${SITE}/letaky/">Akční letáky</a>
-                <a class="km-cat-store-chip" href="${SITE}/black-friday/">Black Friday 2026</a>
+                <a class="km-cat-store-chip" href="${SITE}/black-friday/">Black Friday</a>
             </div>
         </div>
     </section>
