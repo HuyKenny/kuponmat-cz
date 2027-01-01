@@ -231,24 +231,29 @@ export const storesOf = (p: Post): Term[] => post_terms(p.id, 'coupon-store');
 
 /** kuponmat_priority_stores() */
 export function kuponmat_priority_stores(): string[] {
-  return ['peterlegwood-cz', 'vegmart-cz', 'shop-reckonasbavi-cz', 'dreamlux-cz', 'flirtkontakt-cz', 'lihovarek-cz', 'dialekarna-cz', 'trip-com',
-    'expondo', 'stradivarius', 'brasty-cz', 'vaporism-cz', 'dermacol-cz', 'ruzovyslon-cz', 'fielmann-cz', 'zazitky-cz',
-    'joom-com', 'e-sportshop-cz', 'hairburst-cz', 'parfumdreams-cz', 'newbalance-cz', 'erika-fashion', 'vip-pradlo-cz', 'remixshop-cz',
-    'desigual-cz', 'skinners-cz', 'brunoshop-cz', 'blancheporte-cz', 'calzedonia-com', 'outdoormarket-cz', 'spongr-cz', 'fc-moto',
-    'hospodynkam-cz', 'breastextra-cz', 'breuninger-com', 'luxusnipradlo-cz', 'medvidkovehracky-cz', 'trotec-com', 'gramodesky-cz',
-    'hillvitalshop-cz', 'skvelecesko-cz', 'babymall-cz', 'levna-koupelna-cz', 'vzdusin-cz', 'sexshop51-cz', 'lindt-cz', 'wearmedicine-cz',
-    'parolek-shop-cz', 'bookshop-cz', 'fordshop-cz', 'herbal-store-cz', 'mojeparty-cz', 'warehouse1-cz', 'fotoobrazyzplatna-cz', 'renovality-cz',
-    'babickarstvi-cz', 'proalergiky-cz', 'najada-games', 's-oliver', 'zdravi-global-cz', 'dvedeti-cz', 'f-mobil-cz', 'jabkolevne-cz',
-    'kondela-cz', 'korejskakrasa-eu', 'legenio-cz', 'smartpress-cz', 'eppi-cz',
+  return [
+    'peterlegwood-cz', 'vegmart-cz', 'shop-reckonasbavi-cz', 'dreamlux-cz', 'flirtkontakt-cz', 'lihovarek-cz', 'dialekarna-cz',
+    'trip-com', 'expondo', 'stradivarius', 'brasty-cz', 'vaporism-cz', 'dermacol-cz', 'ruzovyslon-cz', 'fielmann-cz',
+    'zazitky-cz', 'joom-com', 'e-sportshop-cz', 'hairburst-cz', 'parfumdreams-cz', 'newbalance-cz', 'erika-fashion',
+    'vip-pradlo-cz', 'remixshop-cz', 'desigual-cz', 'skinners-cz', 'brunoshop-cz', 'calzedonia-com', 'outdoormarket-cz',
+    'spongr-cz', 'fc-moto', 'hospodynkam-cz', 'breastextra-cz', 'breuninger-com', 'luxusnipradlo-cz', 'medvidkovehracky-cz',
+    'trotec-com', 'gramodesky-cz', 'hillvitalshop-cz', 'skvelecesko-cz', 'babymall-cz', 'levna-koupelna-cz', 'vzdusin-cz',
+    'sexshop51-cz', 'lindt-cz', 'wearmedicine-cz', 'parolek-shop-cz', 'bookshop-cz', 'fordshop-cz', 'herbal-store-cz',
+    'mojeparty-cz', 'warehouse1-cz', 'renovality-cz', 'babickarstvi-cz', 'proalergiky-cz', 'najada-games', 'zdravi-global-cz',
+    'dvedeti-cz', 'f-mobil-cz', 'jabkolevne-cz', 'kondela-cz', 'korejskakrasa-eu', 'legenio-cz', 'smartpress-cz', 'eppi-cz',
     'fieldmann-cz', 'slevomat-cz', 'decodoma-cz', 'houseland-cz', '4home-cz', 'lidl-shop-cz', 'dubok-cz', 'pidilidi-cz',
     'kvalitex-cz', 'maluna-cz', 'hubata-cernoska-cz', 'loberon-cz', 'nefertitis-cz', 'natures-finest', 'evona-cz', 'parfemy-cz',
-    'istyle-cz', 'dormeo-cz', 'kitos-cz', 'samsung-com', 'bestdrive-cz', 'bushman-cz', 'airalo-com', 'lentiamo-cz',
-    'kosmas-cz', 'sevt-cz', 'autodoc-cz', 'giftlab', 'krasa-cz', 'natu-cz', 'alensa-cz', 'aliexpress-com',
-    'carnomed-cz', 'gorenje-cz', 'kabelecky-cz', 'lekarna-cz', 'manutea-cz', 'nazuby-cz', 'queens-cz', 'tchibo-cz',
-    'teta-drogerie', 'vyprodejpovleceni-cz', 'atranet-cz', 'iprima-cz', 'maxxwin-cz',
-    'aboutyou-cz', 'sinsay-com', 'notino-cz', 'humanic-cz', 'answear-cz', 'zoohit-cz', 'allegro-cz', 'bolt-eu',
-    'eobuv-cz', 'decathlon-cz', 'vivantis-cz', 'kiehls-cz', 'wittchen-cz', 'leo-express', 'lounge-by-zalando-cz', 'loccitane-cz',
-    'bezednamiska-cz', 'boardstar-cz', 'banggood-com'];
+    'istyle-cz', 'dormeo-cz', 'samsung-com', 'bestdrive-cz', 'bushman-cz', 'airalo-com', 'lentiamo-cz', 'kosmas-cz', 'sevt-cz',
+    'autodoc-cz', 'giftlab', 'krasa-cz', 'natu-cz', 'alensa-cz', 'aliexpress-com', 'carnomed-cz', 'gorenje-cz', 'kabelecky-cz',
+    'lekarna-cz', 'manutea-cz', 'nazuby-cz', 'queens-cz', 'teta-drogerie', 'vyprodejpovleceni-cz', 'atranet-cz', 'iprima-cz',
+    'maxxwin-cz', 'aboutyou-cz', 'sinsay-com', 'notino-cz', 'humanic-cz', 'answear-cz', 'zoohit-cz', 'allegro-cz', 'bolt-eu',
+    'eobuv-cz', 'decathlon-cz', 'vivantis-cz', 'kiehls-cz', 'wittchen-cz', 'leo-express', 'loccitane-cz', 'bezednamiska-cz',
+    'boardstar-cz', 'banggood-com', 'puzzleyou-cz', 'knihy-dobrovsky-cz', 'hot-chip-cz', 'meatfly-cz', 'philips-cz', 'cropp-com',
+    'naturalprotein-cz', 'axa-assistance-cz', 'albi-cz', 'leontyna-cz', 'marimex-cz', 'xxxlutz-cz', 'pandora-cz', 'panakeia-cz',
+    'lg-com', 'douglas-cz', 'myprotein-cz', 'elis-design-cz', 'dobre-knihy-cz', 'gourmetkava-cz', 'triola-cz', 'svetnapoju-cz',
+    'sexshop-cz', 'kinguin-net', 'asko-nabytek-cz', 'carneo-cz', 'concept-cz', 'bonprix-cz', 'rejnokobuv-cz', 'elmich-cz',
+    'geekbuying-com', 'levandulezmoravy-cz', 'krasnevune-cz', 'oxe-cz', 'vosime-cz', 'oneplus-uk-emea', 'familium-cz',
+    'modivo-cz', 'trikon-cz', 'exisport-cz'];
 }
 export function kuponmat_priority_store_ids(): number[] {
   const out: number[] = [];
