@@ -1401,7 +1401,7 @@
 {"count":14,"description":"","id":1745,"meta":{"km_lo_adapter":"hruska","km_lo_web":"https://mojehruska.cz/"},"name":"Hruška","parent":0,"slug":"hruska","tax":"km_letak_obchod","tt":1745}
 {"count":12,"description":"","id":1746,"meta":{"km_lo_adapter":"norma","km_lo_web":"https://www.norma-online.cz/"},"name":"Norma","parent":0,"slug":"norma","tax":"km_letak_obchod","tt":1746}
 {"count":30,"description":"","id":1747,"meta":{"km_lo_adapter":"jip","km_lo_web":"https://www.jip-potraviny.cz/"},"name":"JIP","parent":0,"slug":"jip","tax":"km_letak_obchod","tt":1747}
-{"count":64,"description":"","id":1748,"meta":{"km_lo_adapter":"makro","km_lo_web":"https://www.makro.cz/"},"name":"Makro","parent":0,"slug":"makro","tax":"km_letak_obchod","tt":1748}
+{"count":70,"description":"","id":1748,"meta":{"km_lo_adapter":"makro","km_lo_web":"https://www.makro.cz/"},"name":"Makro","parent":0,"slug":"makro","tax":"km_letak_obchod","tt":1748}
 {"count":6,"description":"","id":1749,"meta":{"km_lo_adapter":"kik","km_lo_web":"https://www.kik.cz/"},"name":"KiK","parent":0,"slug":"kik","tax":"km_letak_obchod","tt":1749}
 {"count":3,"description":"","id":1750,"meta":{"km_lo_adapter":"bauhaus","km_lo_web":"https://www.bauhaus.cz/"},"name":"Bauhaus","parent":0,"slug":"bauhaus","tax":"km_letak_obchod","tt":1750}
 {"count":82,"description":"Aktuální bonusy, free spiny a promo akce online kasin působících v České republice. Jen pro osoby starší 18 let.","id":1751,"meta":{"_km_seo_title":"Bonusy z kasin a free spiny"},"name":"Kasina","parent":0,"slug":"kasina","tax":"coupon-category","tt":1751}
